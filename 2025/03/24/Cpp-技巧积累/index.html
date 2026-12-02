@@ -25,7 +25,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="http://example.com/img/cpp-header-file-style.png">
 <meta property="article:published_time" content="2025-03-24T03:49:46.000Z">
-<meta property="article:modified_time" content="2026-11-24T09:29:23.527Z">
+<meta property="article:modified_time" content="2026-11-27T10:22:41.858Z">
 <meta property="article:author" content="Jie">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="http://example.com/img/cpp-header-file-style.png">
@@ -439,7 +439,7 @@ path.outline_glyph {
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          48k 字
+          49k 字
         
       </span>
     
@@ -450,7 +450,7 @@ path.outline_glyph {
         
         
         
-          402 分钟
+          413 分钟
         
       </span>
     
@@ -1642,6 +1642,36 @@ path.outline_glyph {
 
 <p>Override 是派生类提供了基类虚函数的新实现, 并且可以通过基类指针或引用调用派生实现.</p>
 <figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Base</span> &#123;</span><br>    virtual <span class="hljs-type">void</span> <span class="hljs-title function_">update</span><span class="hljs-params">()</span> &#123;&#125;<br>&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Derived</span> :</span> Base &#123;<br>    <span class="hljs-type">void</span> <span class="hljs-title function_">update</span><span class="hljs-params">()</span> override &#123;&#125;<br>&#125;;<br><br>Derived d;<br>Base&amp; base = d;<br>base.update();<br></code></pre></td></tr></table></figure>
+
+<h1 id="new-和-malloc-的区别"><a href="#new-和-malloc-的区别" class="headerlink" title="new 和 malloc 的区别"></a>new 和 malloc 的区别</h1><p>最核心的区别是: <code>malloc</code> 按字节申请内存, 而 <code>new</code> 按类型创建并初始化对象, 对于类类型还会调用构造函数.</p>
+<p><code>new</code> 是 C++ 语言的表达式, 返回对应类型的指针, 并通过 <code>delete</code> 来释放 (类对象会调用析构函数).</p>
+<p><code>malloc</code> 是标准库函数, C 和 C++ 都能使用, 返回 <code>void*</code> 指针, 通过 <code>free</code> 来释放.</p>
+<p><code>new</code> 会进行初始化, 但不总是会清零:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span>* a = new <span class="hljs-type">int</span>;<br><span class="hljs-type">int</span>* b = new <span class="hljs-type">int</span>();<br><span class="hljs-type">int</span>* c = new <span class="hljs-type">int</span>(<span class="hljs-number">42</span>);<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>a</code> 指向的 <code>int</code> 没有初始化, 不能直接读取它的值</li>
+<li><code>b</code> 指向的值为 <code>0</code></li>
+<li><code>c</code> 指向的值为 <code>42</code></li>
+</ul>
+<h1 id="列表初始化"><a href="#列表初始化" class="headerlink" title="列表初始化"></a>列表初始化</h1><p>列表初始化 (list-initialization), 是变量的一种初始化语法:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">int32   NumPublicConnections&#123;<span class="hljs-number">4</span>&#125;;<br>FString MatchType&#123;TEXT(<span class="hljs-string">&quot;FreeForAll&quot;</span>)&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>等价于:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">int32   NumPublicConnections = <span class="hljs-number">4</span>;              <span class="hljs-comment">// 拷贝初始化（但见下方差异③）</span><br>FString MatchType = FString(TEXT(<span class="hljs-string">&quot;FreeForAll&quot;</span>)); <span class="hljs-comment">// 先造临时量再拷贝→C++17 起强制省略，= 直接构造</span><br></code></pre></td></tr></table></figure>
+
+<p>也等价于:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">int32   <span class="hljs-title function_">NumPublicConnections</span><span class="hljs-params">(<span class="hljs-number">4</span>)</span>;<br>FString <span class="hljs-title function_">MatchType</span><span class="hljs-params">(TEXT(<span class="hljs-string">&quot;FreeForAll&quot;</span>))</span>;<br></code></pre></td></tr></table></figure>
+
+<p><code>&#123;&#125;</code> 比 <code>()</code> 和 <code>=</code> 多了一些限制条件:</p>
+<ul>
+<li>禁止 narrowing</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c">int32  A&#123;<span class="hljs-number">4</span>&#125;;        <span class="hljs-comment">// ✅</span><br>int32  B&#123;<span class="hljs-number">4.0</span>&#125;;      <span class="hljs-comment">// ❌ 编译错误：double → int32 窄化</span><br>int32  C&#123;<span class="hljs-number">4.5</span>&#125;;      <span class="hljs-comment">// ❌</span><br>uint8  D&#123;<span class="hljs-number">300</span>&#125;;      <span class="hljs-comment">// ❌ 超出范围</span><br>int32  E&#123;<span class="hljs-number">1LL</span> &lt;&lt; <span class="hljs-number">40</span>&#125;;<span class="hljs-comment">// ❌</span><br><br>int32  <span class="hljs-title function_">F</span><span class="hljs-params">(<span class="hljs-number">4.5</span>)</span>;      <span class="hljs-comment">// ✅ 静默截断成 4  ← 老语法的坑</span><br>int32  G = <span class="hljs-number">4.5</span>;     <span class="hljs-comment">// ✅ 同上，一声不吭</span><br></code></pre></td></tr></table></figure>
+
+<ul>
+<li>提供默认初始化</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">// a) 聚合初始化（struct 无构造函数时按成员顺序填）</span><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">FMatchCfg</span> &#123;</span> int32 Public&#123;<span class="hljs-number">4</span>&#125;; int32 Private&#123;<span class="hljs-number">0</span>&#125;; FString Type; &#125;;<br>FMatchCfg Cfg&#123;<span class="hljs-number">4</span>, <span class="hljs-number">0</span>, TEXT(<span class="hljs-string">&quot;FreeForAll&quot;</span>)&#125;;      <span class="hljs-comment">// C++11 起</span><br>FMatchCfg Cfg2&#123;.Public = <span class="hljs-number">4</span>, .Type = TEXT(<span class="hljs-string">&quot;FFA&quot;</span>)&#125;; <span class="hljs-comment">// C++20 指定初始化（跳着填、防顺序错）</span><br><br><span class="hljs-comment">// b) 默认初始化 = &quot;零&quot;，永远不是&quot;未定义&quot;</span><br>int32  A;      <span class="hljs-comment">// ❌ 未初始化，读它 UB（UE 里 debug 版会被填 0xCDCDCDCD 救你一命）</span><br>int32  B&#123;&#125;;    <span class="hljs-comment">// ✅ 值初始化 → 0</span><br>FString S;     <span class="hljs-comment">// ✅ 有默认构造，OK</span><br>int32* P&#123;&#125;;    <span class="hljs-comment">// ✅ nullptr</span><br></code></pre></td></tr></table></figure>
 
                 
               </div>
