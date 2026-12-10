@@ -25,7 +25,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="http://example.com/img/cpp-header-file-style.png">
 <meta property="article:published_time" content="2025-03-24T03:49:46.000Z">
-<meta property="article:modified_time" content="2026-11-27T10:22:41.858Z">
+<meta property="article:modified_time" content="2026-12-10T06:19:47.686Z">
 <meta property="article:author" content="Jie">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="http://example.com/img/cpp-header-file-style.png">
@@ -439,7 +439,7 @@ path.outline_glyph {
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          49k 字
+          69k 字
         
       </span>
     
@@ -450,7 +450,7 @@ path.outline_glyph {
         
         
         
-          413 分钟
+          574 分钟
         
       </span>
     
@@ -1389,10 +1389,17 @@ path.outline_glyph {
 <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs cpp">MyClass obj1;<br>MyClass obj2;<br><br>obj2 = obj1;<br></code></pre></td></tr></table></figure>
 
 
-<h1 id="Move-constructor-和-move-assignment-operator"><a href="#Move-constructor-和-move-assignment-operator" class="headerlink" title="Move constructor 和 move-assignment operator"></a>Move constructor 和 move-assignment operator</h1><p>Move, 移动, 指将源对象的值移交给新对象, 并将源对象置于有效但未定义的状态.</p>
-<p>Move constructor 定义示例:</p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">MyClass</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-built_in">MyClass</span>(MyClass&amp;&amp; other) <span class="hljs-keyword">noexcept</span> &#123;  <span class="hljs-comment">// 移动构造函数</span><br>        <span class="hljs-comment">// 直接接管 other 的资源</span><br>        <span class="hljs-comment">// 将 other 置于可析构状态</span><br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+<h1 id="Move-constructor-和-move-assignment-operator"><a href="#Move-constructor-和-move-assignment-operator" class="headerlink" title="Move constructor 和 move-assignment operator"></a>Move constructor 和 move-assignment operator</h1><p>Move 移动语义的核心思想是: 把一个对象管理的资源 (堆内存, 文件句柄等) 的所有权转移给另一个对象, 而不是拷贝一份资源. 这里涉及两个概念:</p>
+<ul>
+<li>右值引用 <code>T&amp;&amp;</code>: 用来绑定右值</li>
+<li>移动构造函数, 移动赋值运算符: 参数是右值引用, 实现资源转移</li>
+</ul>
+<p>拷贝会分配新的空间, 然后复制数据, 两个对象各自持有独立资源. 而移动只修改内部指针&#x2F;状态, 原对象置为合法但空的状态.</p>
+<p><code>std::move</code> 本质是类型转换, 把一个左值转换为右值引用, 本身还没有移动任何东西.</p>
+<p>可以用 Move constructor 来进行实际的转移, 示例如下:</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">MyClass</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-built_in">MyClass</span>(MyClass&amp;&amp; other) <span class="hljs-keyword">noexcept</span> &#123;  <span class="hljs-comment">// 移动构造函数</span><br>        <span class="hljs-comment">// 直接接管 other 的资源</span><br>        data = other.data;<br>        <span class="hljs-comment">// 将 other 置于可析构状态</span><br>        other.data = <span class="hljs-literal">nullptr</span>;<br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
 
+<p>优势是性能提升, 避免昂贵深拷贝.</p>
 <p>会在下面几种情况下调用:</p>
 <ul>
 <li>用临时对象初始化新对象</li>
@@ -1653,6 +1660,7 @@ path.outline_glyph {
 <li><code>b</code> 指向的值为 <code>0</code></li>
 <li><code>c</code> 指向的值为 <code>42</code></li>
 </ul>
+<p><code>malloc</code> 申请空间失败时, 返回的是 <code>NULL</code>, 因此需要判断是否为空; <code>new</code> 申请失败时会抛出异常, 需要捕获.</p>
 <h1 id="列表初始化"><a href="#列表初始化" class="headerlink" title="列表初始化"></a>列表初始化</h1><p>列表初始化 (list-initialization), 是变量的一种初始化语法:</p>
 <figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">int32   NumPublicConnections&#123;<span class="hljs-number">4</span>&#125;;<br>FString MatchType&#123;TEXT(<span class="hljs-string">&quot;FreeForAll&quot;</span>)&#125;;<br></code></pre></td></tr></table></figure>
 
@@ -1672,6 +1680,790 @@ path.outline_glyph {
 <li>提供默认初始化</li>
 </ul>
 <figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">// a) 聚合初始化（struct 无构造函数时按成员顺序填）</span><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">FMatchCfg</span> &#123;</span> int32 Public&#123;<span class="hljs-number">4</span>&#125;; int32 Private&#123;<span class="hljs-number">0</span>&#125;; FString Type; &#125;;<br>FMatchCfg Cfg&#123;<span class="hljs-number">4</span>, <span class="hljs-number">0</span>, TEXT(<span class="hljs-string">&quot;FreeForAll&quot;</span>)&#125;;      <span class="hljs-comment">// C++11 起</span><br>FMatchCfg Cfg2&#123;.Public = <span class="hljs-number">4</span>, .Type = TEXT(<span class="hljs-string">&quot;FFA&quot;</span>)&#125;; <span class="hljs-comment">// C++20 指定初始化（跳着填、防顺序错）</span><br><br><span class="hljs-comment">// b) 默认初始化 = &quot;零&quot;，永远不是&quot;未定义&quot;</span><br>int32  A;      <span class="hljs-comment">// ❌ 未初始化，读它 UB（UE 里 debug 版会被填 0xCDCDCDCD 救你一命）</span><br>int32  B&#123;&#125;;    <span class="hljs-comment">// ✅ 值初始化 → 0</span><br>FString S;     <span class="hljs-comment">// ✅ 有默认构造，OK</span><br>int32* P&#123;&#125;;    <span class="hljs-comment">// ✅ nullptr</span><br></code></pre></td></tr></table></figure>
+
+<h1 id="friend-class"><a href="#friend-class" class="headerlink" title="friend class"></a>friend class</h1><p><code>friend class</code> 是标准 C++ 语法, 用来允许另一个指定类访问自己的 <code>private</code> 和 <code>protected</code> 成员.</p>
+<p>比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">UCombatComponent</span> :</span> public UActorComponent<br>&#123;<br>    GENERATED_BODY()<br><br>    friend <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ABlasterCharacter</span>;</span><br><br>private:<br>    UPROPERTY()<br>    ABlasterCharacter* Character = nullptr;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>此时在 <code>ABlasterCharacter</code> 的成员函数中就可以写:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">if</span> (Combat)<br>&#123;<br>    Combat-&gt;Character = this;  <span class="hljs-comment">// 合法</span><br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h1 id="new-和-delete"><a href="#new-和-delete" class="headerlink" title="new[] 和 delete[]"></a><code>new[]</code> 和 <code>delete[]</code></h1><p><code>new[]</code> 用于在堆上创建数组, 如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span>* p = new <span class="hljs-type">int</span>[<span class="hljs-number">5</span>];<br></code></pre></td></tr></table></figure>
+
+<p>释放用 <code>delete[]</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">delete[] p;<br></code></pre></td></tr></table></figure>
+
+<h1 id="x3D-delete-禁用函数"><a href="#x3D-delete-禁用函数" class="headerlink" title="&#x3D; delete 禁用函数"></a>&#x3D; delete 禁用函数</h1><p>C++ 11 引入了 <code>= delete</code> 语法, 用于禁用某个函数, 尝试使用则会在编译时报错.</p>
+<p>例如禁止复制对象:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">A</span> &#123;</span><br>public:<br>    A() = <span class="hljs-keyword">default</span>;<br>    A(<span class="hljs-type">const</span> A&amp;) = delete;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>注意这里 <code>A(const A&amp;)</code> 省略了参数名, 等价于:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">A(<span class="hljs-type">const</span> A&amp; other) = delete;<br></code></pre></td></tr></table></figure>
+
+<p>一般的函数声明也都可以省略参数名, 只有函数体需要用到对应参数才需要名字.</p>
+<h1 id="只能在栈上创建的类和只能在堆上创建的类"><a href="#只能在栈上创建的类和只能在堆上创建的类" class="headerlink" title="只能在栈上创建的类和只能在堆上创建的类"></a>只能在栈上创建的类和只能在堆上创建的类</h1><p>通常禁用类自己的 <code>operator new</code> 和 <code>operator new[]</code> 则是只能在栈上创建的类:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstddef&gt;</span></span><br><br><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">StackOnly</span> &#123;</span><br>public:<br>    StackOnly() = <span class="hljs-keyword">default</span>;<br>    ~StackOnly() = <span class="hljs-keyword">default</span>;<br><br>    <span class="hljs-type">static</span> <span class="hljs-type">void</span>* operator <span class="hljs-title function_">new</span><span class="hljs-params">(<span class="hljs-built_in">std</span>::<span class="hljs-type">size_t</span>)</span> = delete;<br>    <span class="hljs-type">static</span> <span class="hljs-type">void</span>* operator new[](<span class="hljs-built_in">std</span>::<span class="hljs-type">size_t</span>) = delete;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>构造只能在堆上创建的类的常见思路是阻止声明式构造, 如 <code>HeapOnly A;</code>, 需要将构造, 析构函数设为私有. 构造方式调整为通过工厂函数创建, 通过成员函数销毁:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">HeapOnly</span> <span class="hljs-keyword">final</span> &#123;</span><br>public:<br>    <span class="hljs-type">static</span> HeapOnly* <span class="hljs-title function_">create</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> new HeapOnly;<br>    &#125;<br><br>    <span class="hljs-type">void</span> <span class="hljs-title function_">destroy</span><span class="hljs-params">()</span> &#123;<br>        delete this;<br>    &#125;<br><br>    HeapOnly(<span class="hljs-type">const</span> HeapOnly&amp; other) = delete;<br>    HeapOnly&amp; operator=(<span class="hljs-type">const</span> HeapOnly&amp; other) = delete;<br><br>private:<br>    HeapOnly() = <span class="hljs-keyword">default</span>;<br>    ~HeapOnly() = <span class="hljs-keyword">default</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h1 id="new"><a href="#new" class="headerlink" title=":: new"></a><code>:: new</code></h1><p><code>::new</code> 是标准库提供的全局分配函数, 位于全局命名空间, 它负责申请指定字节数的内存, 返回内存地址. 通常可以直接使用, 不需要自己实现:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">auto</span>* p = ::new StackOnly;<br>delete p;<br></code></pre></td></tr></table></figure>
+
+<p>在类没有自己定义 <code>operator new</code> 和 <code>operator new[]</code> 时, 都会默认调用标准库的全局版本.</p>
+<p>比如下面类只有构造和声明函数:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">A</span> &#123;</span><br>public:<br>    A() = <span class="hljs-keyword">default</span>;<br>    ~A() = <span class="hljs-keyword">default</span>;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>此时:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c">A* p = new A;<br>A* arr = new A[<span class="hljs-number">3</span>];<br><br>delete p;<br>delete[] arr;<br></code></pre></td></tr></table></figure>
+
+<p>这里调用的就是全局的 <code>new</code>.</p>
+<p>大多数时候都不需要自己定义 <code>operator new</code>, 除了一些特殊场景如:</p>
+<ul>
+<li>使用内存池: 某类对象需要频繁创建, 销毁, 可以预先申请一大块内存, 每次从中取一小块</li>
+<li>统计和调试: 自定义统计逻辑, 记录类分配了多少次, 用了多少内存</li>
+<li>使用指定的内存区域: 让对象从某个专用内存区域中获得空间</li>
+</ul>
+<h1 id="final"><a href="#final" class="headerlink" title="final"></a><code>final</code></h1><p>如 <code>class HeapOnly final</code>, 表示这个类不能被继承, 例如写成 <code>class Derived: public HeapOnly &#123;&#125;</code> 就会编译失败.</p>
+<h1 id="try-catch"><a href="#try-catch" class="headerlink" title="try-catch"></a><code>try-catch</code></h1><p>这里涉及 3 个关键字:</p>
+<ul>
+<li><code>try</code>, 包围可能抛出异常的代码</li>
+<li><code>throw</code>, 抛出一个异常对象</li>
+<li><code>catch</code>, 捕获指定类型的异常</li>
+</ul>
+<p>如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdexcept&gt;</span></span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">()</span> &#123;<br>    try &#123;<br>        <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;开始操作\n&quot;</span>;<br><br>        throw <span class="hljs-built_in">std</span>::runtime_error(<span class="hljs-string">&quot;操作失败&quot;</span>);<br><br>        <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;操作成功\n&quot;</span>;<br>    &#125; catch (<span class="hljs-type">const</span> <span class="hljs-built_in">std</span>::exception&amp; e) &#123;<br>        <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;捕获异常：&quot;</span> &lt;&lt; e.what() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;<br>    &#125;<br><br>    <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;继续执行\n&quot;</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h1 id="C-各常见版本和代表性特性"><a href="#C-各常见版本和代表性特性" class="headerlink" title="C++ 各常见版本和代表性特性"></a>C++ 各常见版本和代表性特性</h1><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>代表性语言特性</th>
+<th>代表性标准库功能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C++98&#x2F;03</td>
+<td>确立类, 继承, 多态, 模板, 异常等基础; 03 主要修正 98</td>
+<td>STL 容器, 迭代器, 算法, <code>string</code></td>
+</tr>
+<tr>
+<td>C++11</td>
+<td><code>auto</code> 类型推导, <code>Lambda</code>, 范围 <code>for</code>, 右值引用, 移动语义, <code>nullptr</code>, <code>constexpr</code>, 可变参数模板, <code>= default/delete</code>, <code>override/final</code></td>
+<td><code>unique_ptr</code>, <code>shared_ptr</code>, <code>unordered_map</code>, <code>thread</code>, <code>mutex</code>, <code>atomic</code></td>
+</tr>
+<tr>
+<td>C++14</td>
+<td>泛型 Lambda, Lambda 初始化捕获, 普通函数返回类型推导, 范宽 <code>constexpr</code> 限制</td>
+<td></td>
+</tr>
+<tr>
+<td>C++17</td>
+<td>结构化绑定, <code>if constexpr</code>, 类模板实参推导, 折叠表达式, 内联变量</td>
+<td><code>optional</code>, <code>variant</code>, <code>any</code>, <code>string_view</code>, <code>filesystem</code></td>
+</tr>
+<tr>
+<td>C++20</td>
+<td>Concepts, 协程, <code>Modules</code>, <code>&lt;=&gt;</code>, <code>consteval</code>, 指定成员初始化</td>
+<td><code>Ranges</code>, <code>span</code>,  <code>format</code>, <code>jthread</code></td>
+</tr>
+<tr>
+<td>C++23</td>
+<td>显式对象参数 (Deducing this), <code>if consteval</code>, 多参数下标运算符</td>
+<td><code>expected</code>, <code>print/println</code>, <code>mdspan</code>, <code>generator</code></td>
+</tr>
+<tr>
+<td>C++26</td>
+<td>编译期反射, 契约, 参数包索引等</td>
+<td>更多库能力与编译期支持</td>
+</tr>
+</tbody></table>
+<p>这里详细列举下 C++11 新增的内容.</p>
+<p>首先是自动类型推导 <code>auto</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">auto</span> i = <span class="hljs-number">10</span>;<br><span class="hljs-keyword">auto</span> it = vec.begin();<br></code></pre></td></tr></table></figure>
+
+<p>范围 <code>for</code> 循环, 本质是调用 <code>begin()</code> 和 <code>end()</code>, 简化容器遍历:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-built_in">std</span>::<span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt; values&#123;<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>&#125;;<br><br><span class="hljs-keyword">auto</span> count = values.size();<br><br><span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> value : values) &#123;<br>    <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; value &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>统一初始化列表, 初始化列表构造:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> a&#123;<span class="hljs-number">10</span>&#125;;<br><span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt; v&#123;<span class="hljs-number">1</span>,<span class="hljs-number">2</span>,<span class="hljs-number">3</span>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><code>nullptr</code> 代替 <code>NULL</code>, 避免 NULL 是整数带来的函数重载歧义.</p>
+<p>类型别名 <code>using</code>, 可读性更好:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">using VecInt = <span class="hljs-built_in">std</span>::<span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt;;<br>template&lt;typename T&gt; using Ptr = T*;<br></code></pre></td></tr></table></figure>
+
+<p><code>lambda</code> 表达式:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">auto</span> add = [](<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b) &#123; <span class="hljs-keyword">return</span> a + b; &#125;;<br></code></pre></td></tr></table></figure>
+
+<p><code>default</code>&#x2F;<code>delete</code> 控制默认函数:</p>
+<ul>
+<li><code>= default</code>, 让编译器生成默认版本 (构造函数, 析构函数, 拷贝函数等都可以指定)</li>
+<li><code>= delete</code>, 禁止生成该函数</li>
+</ul>
+<p>强枚举类型 <code>enum class</code>, 作用域隔离, 不会隐式转 <code>int</code>, 更安全:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">enum</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Color</span> &#123;</span> Red, Green &#125;;<br></code></pre></td></tr></table></figure>
+
+<p><code>auto</code> 有时并不推荐使用, 主要由以下考虑:</p>
+<ul>
+<li>读代码时看不出类型</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">auto</span> result = getData();<br></code></pre></td></tr></table></figure>
+
+<p>从这一行看不出 <code>result</code> 是整数, 字符串, 容器还是指针, 需要查看函数声明. 显式写出会更清楚:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-built_in">std</span>::<span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt; result = getData();<br></code></pre></td></tr></table></figure>
+
+<ul>
+<li>可能误把复制当成引用</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-built_in">std</span>::<span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt; values&#123;<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>&#125;;<br><span class="hljs-keyword">auto</span> a = values;<br><span class="hljs-keyword">auto</span>&amp; b = values<br><span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; c = values;<br></code></pre></td></tr></table></figure>
+
+<p>三种写法的区别为:</p>
+<ul>
+<li><code>auto a = values</code>, 会复制整个容器, <code>a</code> 是独立对象</li>
+<li><code>auto&amp; b = values</code>, 引用原容器, 可以通过 <code>b</code> 修改它</li>
+<li><code>const auto&amp; c = values</code>, 引用原容器, 但不能通过 c 修改它</li>
+</ul>
+<p>因此遍历时要注意, <code>for (auto x : container)</code> 可能复制每个元素, 通常考虑写为 <code>for (const auto&amp; x : container)</code>.</p>
+<h1 id="Calling-Convention"><a href="#Calling-Convention" class="headerlink" title="Calling Convention"></a>Calling Convention</h1><p>Calling Convention (调用约定), 规定了调用者和被调用者如何配合, 包括:</p>
+<ul>
+<li>参数放在寄存器还是栈上</li>
+<li>返回值放在哪里</li>
+<li>哪些寄存器需要保存, 恢复</li>
+<li>谁负责回收栈上的参数空间</li>
+</ul>
+<p>栈平衡的核心在于: 函数调用结束并完成清理后, 栈指针恢复到 caller 预期的位置.</p>
+<p>这些规则属于 platform ABI, C++ 语言本身没有统一规定.</p>
+<p>以 32 位 x86, 微软的 calling convention 为例:</p>
+<table>
+<thead>
+<tr>
+<th>调用约定</th>
+<th>参数传递方式</th>
+<th>谁清理栈上参数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>__cdecl</code></td>
+<td>参数从右向左放在栈上</td>
+<td>Caller</td>
+</tr>
+<tr>
+<td><code>__stdcall</code></td>
+<td>参数从右向左放在栈上</td>
+<td>Callee</td>
+</tr>
+<tr>
+<td><code>__fastcall</code></td>
+<td>前两个符合条件的参数使用 <code>ECX</code>, <code>EDX</code>, 其余走栈</td>
+<td>Callee</td>
+</tr>
+<tr>
+<td><code>__thiscall</code></td>
+<td><code>this</code> 放在 <code>ECX</code>, 普通参数走栈</td>
+<td>Callee</td>
+</tr>
+</tbody></table>
+<p>这里以 <code>cdecl</code> 为例, 假设调用 <code>add(1, 2)</code>, 两个参数都是 <code>4</code> 字节的 <code>int</code>. <code>ESP</code> 是栈指针, 向低地址增长, 因此压栈会让 <code>ESP</code> 减小. </p>
+<p>Caller 方简化的汇编代码如下:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs asm">push 2<br>push 1<br>call add<br>add esp, 8<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>push 2</code>, <code>push 1</code> 向栈上放入两个参数, 共占 8 字节</li>
+<li><code>call add</code>, 压入返回地址, 然后跳转到 <code>add</code></li>
+<li><code>add</code> 返回后, 调用者执行 <code>add esp, 8</code>, 回收两个参数的空间</li>
+</ul>
+<p>Callee 可以采用这样的栈帧:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs asm">add:<br>    push ebp<br>    mov ebp, esp<br><br>    mov eax, [ebp + 8]<br>    add eax, [ebp + 12]<br><br>    mov esp, ebp<br>    pop ebp<br>    ret<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>push ebp</code> 保存 caller 的帧指针</li>
+<li><code>mov ebp, esp</code> 建立当前函数的帧指针</li>
+<li><code>[ebp + 8]</code>, <code>[ebp + 12]</code> 分别取出参数 <code>1</code>, <code>2</code></li>
+<li><code>EXA</code> 保存返回值</li>
+<li><code>mov esp, ebp</code> 和 <code>pop ebp</code> 恢复当前函数的栈帧</li>
+<li><code>ret</code> 取出返回地址并跳回 caller</li>
+</ul>
+<h1 id="内存对齐"><a href="#内存对齐" class="headerlink" title="内存对齐"></a>内存对齐</h1><p>内存对齐是指: 对象的起始地址必须满足类型的对齐要求. 比如, 一个类型要求 4 字节对齐, 那么它的地址必须是 4 的倍数.</p>
+<ul>
+<li><code>0x1000</code>, 满足 4 字节对齐</li>
+<li><code>0x1004</code>, 满足 4 字节对齐</li>
+<li><code>0x1001</code>, 不满足</li>
+</ul>
+<p>对齐既是硬件要求, 也是 C++ 语言要求:</p>
+<ul>
+<li>某些处理器或指令不支持未对齐访问, 可能触发硬件异常, 进而导致程序崩溃</li>
+<li>C++ 编译器会假设有效对象满足其类型的对齐要求. 在未满足对齐要求的内存中创建对象属于未定义行为</li>
+</ul>
+<p>对性能而言, 未对齐通常需要更多工作. 比如缓存行大小是 64 字节:</p>
+<ul>
+<li>缓存行 A: <code>0~63</code> 地址</li>
+<li>缓存行 B: <code>64~127</code> 地址</li>
+</ul>
+<p>如果从地址 <code>60</code> 开始读 8 字节数据, 则需要跨两条缓存行访问. 如果跨越内存页边界, 还会增加两次页访问开销 (从虚拟地址取物理页).</p>
+<p>可以用 <code>#pragma pack(N)</code> 来手动控制结构体成员的对齐方式, 比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">pragma</span> pack(1)</span><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Example</span> &#123;</span><br>    <span class="hljs-type">char</span> a;<br>    <span class="hljs-type">int</span> b;<br>&#125;;<br><span class="hljs-meta">#<span class="hljs-keyword">pragma</span> pack()  <span class="hljs-comment">// 恢复默认对齐</span></span><br></code></pre></td></tr></table></figure>
+
+<p><code>#pragma pack(1)</code> 表示无填充.</p>
+<h1 id="虚函数表表项的创建时机和存放位置"><a href="#虚函数表表项的创建时机和存放位置" class="headerlink" title="虚函数表表项的创建时机和存放位置"></a>虚函数表表项的创建时机和存放位置</h1><p>当类有虚函数时, 会构建虚函数表, 其表项是函数指针:</p>
+<ul>
+<li>编译阶段: 编译器确定虚表中有哪些表项, 以及每个表项指向哪个函数, 并生成虚表数据</li>
+<li>链接阶段: 链接器解析函数符号, 完成确定的地址填写</li>
+<li>加载阶段: 如果涉及动态库或地址重定位, 加载器再修正需要调整的地址</li>
+</ul>
+<p>虚函数表会存放在程序的 <code>.rodata</code> 段 (只读).</p>
+<p>在对象初始化时, 构造函数会初始化虚表指针, 指向类的 vtable.</p>
+<h1 id="带-template-的函数的定义位置"><a href="#带-template-的函数的定义位置" class="headerlink" title="带 template 的函数的定义位置"></a>带 template 的函数的定义位置</h1><p>一般而言, 带 template 的函数的声明和定义都会放在头文件中. 因为 template 的实例化要求同时看到定义和使用的具体参数.</p>
+<p>对于普通的函数而言, 例如头文件 <code>add.h</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#progma once</span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">add</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span>;<br></code></pre></td></tr></table></figure>
+
+<p>这条声明告诉编译器: 函数叫 <code>add</code>, 接受两个 <code>int</code>, 返回一个 <code>int</code>.</p>
+<p>实现文件 <code>add.cpp</code> 中可以是:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;add.h&quot;</span></span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">add</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span> &#123;<br>    <span class="hljs-keyword">return</span> a + b;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>使用的文件 <code>main.cpp</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;add.h&quot;</span></span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">()</span> &#123;<br>    <span class="hljs-keyword">return</span> add(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>通常 <code>.cpp</code> 文件都是分别编译的:</p>
+<ul>
+<li><code>main.cpp</code>, 编译时能看到 <code>add</code> 的声明, 以及调用 <code>add(1, 2)</code></li>
+<li><code>add.cpp</code>, 编译时能看到完整的声明和定义</li>
+</ul>
+<p>整体的流程是:</p>
+<ol>
+<li>编译 <code>main.cpp</code> 时, 能根据声明调用 <code>add</code> 的代码, 暂时留下一个需要解析的函数符号</li>
+<li>编译 <code>add.cpp</code>  时, 由于参数类型和函数体都明确, 可以生成 <code>add</code> 的机器代码</li>
+<li>链接: 把调用位置与 <code>add</code> 的实现关联起来</li>
+</ol>
+<p>对于带模板的函数, 会多一个步骤: 根据具体类型将模板实例化.</p>
+<p>比如定义为:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;class T&gt;<br>T <span class="hljs-title function_">add</span><span class="hljs-params">(T a, T b)</span> &#123;<br>    <span class="hljs-keyword">return</span> a + b;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>如果调用有:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">add(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>); <span class="hljs-comment">// 参数是 int</span><br>add(<span class="hljs-number">1.5</span>, <span class="hljs-number">2.5</span>); <span class="hljs-comment">// 参数是 double</span><br></code></pre></td></tr></table></figure>
+
+<p>则分别需要实例化两个函数:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">add&lt;<span class="hljs-type">int</span>&gt;<br>add&lt;<span class="hljs-type">double</span>&gt;<br></code></pre></td></tr></table></figure>
+
+<p>可以概念性的等价于:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">add_int</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span> &#123;<br>    <span class="hljs-keyword">return</span> a + b;<br>&#125;<br><br><span class="hljs-type">double</span> <span class="hljs-title function_">add_double</span><span class="hljs-params">(<span class="hljs-type">double</span> a, <span class="hljs-type">double</span> b)</span> &#123;<br>    <span class="hljs-keyword">return</span> a + b;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>从模板得到具体类型的过程就是实例化.</p>
+<p>自动实例化要求 “模板函数声明” 和 “具体参数类型” 需要出现在一起.</p>
+<p>假设我们在 <code>add.h</code> 中写:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;class T&gt;<br>T <span class="hljs-title function_">add</span><span class="hljs-params">(T a, T b)</span>;<br></code></pre></td></tr></table></figure>
+
+<p>在 <code>add.cpp</code> 中写:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;add.h&quot;</span></span><br><br>template&lt;class T&gt;<br>T <span class="hljs-title function_">add</span><span class="hljs-params">(T a, T b)</span> &#123;<br>    <span class="hljs-keyword">return</span> a + b;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>此时无法编译 <code>add.cpp</code>, 因为不知道具体类型. 更没法与 <code>main.cpp</code> 编译出来的链接在一起了.</p>
+<p>假如在 <code>add.h</code> 中包含定义函数体:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;class T&gt;<br>T <span class="hljs-title function_">add</span><span class="hljs-params">(T a, T b)</span> &#123;<br>    <span class="hljs-keyword">return</span> a + b;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>然后在 <code>main.cpp</code> 中写:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;add.h&quot;</span></span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">()</span> &#123;<br>    <span class="hljs-keyword">auto</span> x = add(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>);<br>    <span class="hljs-keyword">auto</span> y = add(<span class="hljs-number">1.5</span>, <span class="hljs-number">2.5</span>);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>此时编译 <code>main.cpp</code> 时, 既能看到声明定义, 也能看到具体参数, 就满足要求.</p>
+<p>如果非要分开写, 就需要手动进行实例化, 比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">template <span class="hljs-type">int</span> add&lt;<span class="hljs-type">int</span>&gt;(<span class="hljs-type">int</span>, <span class="hljs-type">int</span>);<br>template <span class="hljs-type">double</span> add&lt;<span class="hljs-type">double</span>&gt;(<span class="hljs-type">double</span>, <span class="hljs-type">double</span>);<br></code></pre></td></tr></table></figure>
+
+<h1 id="为什么需要单独的模板声明"><a href="#为什么需要单独的模板声明" class="headerlink" title="为什么需要单独的模板声明"></a>为什么需要单独的模板声明</h1><p>比如只写:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c">T <span class="hljs-title function_">twice</span><span class="hljs-params">(T x)</span> &#123;<br>    <span class="hljs-keyword">return</span> x + x;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>编译器可能会把 <code>T</code> 当作普通类型来解析, 并不会理解为泛型.</p>
+<p>因此需要单独的声明:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;typename T&gt;<br>T <span class="hljs-title function_">twice</span><span class="hljs-params">(T x)</span> &#123;<br>    <span class="hljs-keyword">return</span> x + x;<br>&#125;<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>template&lt;...&gt;</code> 表示声明一个模板, 尖括号中包含模板参数</li>
+<li><code>typename</code> 表示该参数是一个类型</li>
+<li><code>T</code> 是类型参数的名字</li>
+</ul>
+<p>如果把第一行换成 <code>template&lt;class T&gt;</code>, 效果是等价的, 这里的 <code>class</code> 并不是要定义一个类或者把参数类型限制为类. 同时存在两种写法是历史原因: 早期为了不增加关键字复用了 <code>class</code>, 但后来为了避免歧义才引入了 <code>typename</code>.</p>
+<p>如果希望模板参数是编译期数值, 还可以写成 <code>template&lt;int N&gt;</code>, 比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;array&gt;</span></span><br><br>template&lt;typename T, <span class="hljs-type">int</span> N&gt;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Buffer</span> &#123;</span><br>    <span class="hljs-keyword">static_assert</span>(N &gt; <span class="hljs-number">0</span>);<br>    <span class="hljs-built_in">std</span>::<span class="hljs-built_in">array</span>&lt;T, N&gt; data;<br>&#125;;<br><br>Buffer&lt;<span class="hljs-type">int</span>, <span class="hljs-number">10</span>&gt; a;<br>Buffer&lt;<span class="hljs-type">int</span>, <span class="hljs-number">20</span>&gt; b;<br>Buffer&lt;<span class="hljs-type">double</span>, <span class="hljs-number">10</span>&gt; c;<br></code></pre></td></tr></table></figure>
+
+<p>如果希望模板参数能接收一个模板参数, 需要写成:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;template&lt;typename&gt; typename Container&gt;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Wrapper</span> &#123;</span><br>    Container&lt;<span class="hljs-type">int</span>&gt; item;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<h1 id="模板的-specialization-和-partial-specialization"><a href="#模板的-specialization-和-partial-specialization" class="headerlink" title="模板的 specialization 和 partial specialization"></a>模板的 specialization 和 partial specialization</h1><p>Specialization (特化), 是指有一个模板定义, 然后为所有模板指定特定类型增加一个定义.</p>
+<p>比如, 没有 specialization 的通用模板, 这里有一个模板类型 <code>T</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;typename T&gt;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">TypeInfo</span> &#123;</span><br>    <span class="hljs-type">static</span> <span class="hljs-type">const</span> <span class="hljs-type">char</span>* <span class="hljs-title function_">name</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;通用类型&quot;</span>;<br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>一个 specialization 示例:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;&gt;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">TypeInfo</span>&lt;</span><span class="hljs-type">int</span>&gt; &#123;<br>    <span class="hljs-type">static</span> <span class="hljs-type">const</span> <span class="hljs-type">char</span>* <span class="hljs-title function_">name</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;int 专用实现&quot;</span>;<br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>template&lt;&gt;</code> 表示所有模板实参已经确定, 没有剩余参数需要声明</li>
+<li><code>TypeInfo&lt;int&gt;</code> 明确表明该实现针对 <code>int</code></li>
+</ul>
+<p>Partial specialization, 表示仍然需要声明泛型参数, 但为一部分特定情况进行专门定义, 比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;typename T&gt;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">TypeInfo</span>&lt;</span>T*&gt; &#123;<br>    <span class="hljs-type">static</span> <span class="hljs-type">const</span> <span class="hljs-type">char</span>* <span class="hljs-title function_">name</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;指针类型专用实现&quot;</span>;<br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>这里仍然声明了泛型参数, 且定义只覆盖了部分情况.</p>
+<p>还比如两个泛型参数固定了一个:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;typename T, typename U&gt;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">PairInfo</span> &#123;</span>&#125;;<br><br>template&lt;typename T&gt;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">PairInfo</span>&lt;</span>T, <span class="hljs-type">int</span>&gt; &#123;&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>需要注意, 类模板支持 specialization 和 partial specialization, 但函数模板只支持 specialization.</p>
+<h1 id="模板在编译时生成的代码是否会相同，生成的相同的代码如何处理"><a href="#模板在编译时生成的代码是否会相同，生成的相同的代码如何处理" class="headerlink" title="模板在编译时生成的代码是否会相同，生成的相同的代码如何处理"></a>模板在编译时生成的代码是否会相同，生成的相同的代码如何处理</h1><p>可能相同, 比如模板实参不同, 但函数体没使用泛型参数:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c">template&lt;typename T&gt;<br><span class="hljs-type">int</span> <span class="hljs-title function_">answer</span><span class="hljs-params">()</span> &#123;<br>    <span class="hljs-keyword">return</span> <span class="hljs-number">42</span>;<br>&#125;<br><br>answer&lt;<span class="hljs-type">int</span>&gt;();<br>answer&lt;<span class="hljs-type">double</span>&gt;();<br></code></pre></td></tr></table></figure>
+
+<p>虽然生成的代码一样, 但还是两个函数分别处理, 不会合并.</p>
+<h1 id="函数的-noexcept-后缀"><a href="#函数的-noexcept-后缀" class="headerlink" title="函数的 noexcept 后缀"></a>函数的 noexcept 后缀</h1><p>函数的 <code>noexcept</code> 后缀表示: 该函数承诺不会让异常传播到调用者.</p>
+<p>如果函数违反承诺, 不一定会编译失败, 但会给出警告:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">f</span><span class="hljs-params">()</span> noexcept &#123;<br>    throw <span class="hljs-number">42</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>并且这个异常不会穿过该函数, 外部的 <code>try..catch</code> 无法捕获:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">try &#123;<br>    f();<br>&#125; catch (...) &#123;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h1 id="拷贝构造-拷贝赋值-移动构造-移动赋值"><a href="#拷贝构造-拷贝赋值-移动构造-移动赋值" class="headerlink" title="拷贝构造, 拷贝赋值, 移动构造, 移动赋值"></a>拷贝构造, 拷贝赋值, 移动构造, 移动赋值</h1><p>声明示例如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">T(<span class="hljs-type">const</span> T&amp; other); <span class="hljs-comment">// 拷贝构造</span><br>T&amp; operator=(<span class="hljs-type">const</span> T&amp; other); <span class="hljs-comment">// 拷贝赋值</span><br>T(T&amp;&amp; other) noexcept; <span class="hljs-comment">// 移动构造</span><br>T&amp; operator=(T&amp;&amp; other) noexcept; <span class="hljs-comment">// 移动赋值</span><br></code></pre></td></tr></table></figure>
+<ul>
+<li>拷贝, 说明参数是 <code>const &amp;T</code></li>
+<li>移动, 说明参数是 <code>&amp;&amp;T</code></li>
+<li>构造, 就是构造函数不同参数</li>
+<li>赋值, 就是 <code>operator=</code> 不同参数</li>
+</ul>
+<h1 id="继承时一般要写类的哪些成员函数"><a href="#继承时一般要写类的哪些成员函数" class="headerlink" title="继承时一般要写类的哪些成员函数"></a>继承时一般要写类的哪些成员函数</h1><p>通常需要考虑:</p>
+<ul>
+<li>构造函数, 如果有派生类成员需要初始化, 通常要写</li>
+<li>析构函数, 如果有额外清理工作则要写</li>
+<li>纯虚函数的实现, 必须实现纯虚接口</li>
+<li>部分虚函数的重写, 如果要改变行为需要重写</li>
+<li>拷贝构造, 拷贝赋值, 移动构造, 移动赋值. 如果资源管理变化则需要重写</li>
+</ul>
+<h1 id="内联优化"><a href="#内联优化" class="headerlink" title="内联优化"></a>内联优化</h1><p>内联优化就是编译器把某处的 “函数调用”, 替换成直接执行该函数的等价逻辑, 省去这次的调用开销.</p>
+<p>比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">square</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> &#123;<br>    <span class="hljs-keyword">return</span> x * x;<br>&#125;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">()</span> &#123;<br>    <span class="hljs-type">int</span> a;<br>    <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cin</span> &gt;&gt; a;<br>    <span class="hljs-type">int</span> result = square(a);<br>    <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; result;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>如果没有进行内联优化, 那么执行 <code>square(a)</code> 时, 通常需要:</p>
+<ol>
+<li>按照约定传递参数</li>
+<li>保存返回位置, 并跳转到 <code>square</code></li>
+<li>执行函数体, 取得返回值</li>
+<li>返回调用位置, 继续执行</li>
+</ol>
+<p>这些步骤会涉及寄存器的保存与恢复, 栈指针的调整.</p>
+<p>如果编译器进行了内联, 调用处的效果就类似:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> result = a * a;<br></code></pre></td></tr></table></figure>
+
+<p>此时只需要进行一次乘法运算, 避免函数调用开销.</p>
+<p>内联主要解决 “小函数频繁调用, 调用开销较大” 的问题.</p>
+<p>内联也有代价: 如果等价的函数体在多个调用位置重复出现, 会导致机器码变大 (空间换时间). 代码过大可能会增加指令缓存压力, 反而降低性能.</p>
+<p>如果对递归函数进行内联优化, 由于递归的层数通常无法在编译期确定, 因此无法实现展开完. 此时编译器通常会选择:</p>
+<ul>
+<li>不展开递归调用</li>
+<li>只展开有限层, 剩下的仍然是用函数调用</li>
+<li>如果参数和递归过程能在编译期确认, 则尝试完全展开</li>
+</ul>
+<h1 id="delete-如何知道该释放多大的空间，这些信息存在什么位置"><a href="#delete-如何知道该释放多大的空间，这些信息存在什么位置" class="headerlink" title="delete 如何知道该释放多大的空间，这些信息存在什么位置"></a>delete 如何知道该释放多大的空间，这些信息存在什么位置</h1><p>通常是内存分配器在分配时记录了管理信息, 释放时根据地址找到对应的内存块. 释放后的内存不一定归还给操作系统, 可能是归还给分配器. 释放的大致过程是:</p>
+<ol>
+<li>接收到地址 <code>p</code></li>
+<li>按照自身的布局规划, 找到对应的管理信息</li>
+<li>确定这块内存的大小和所属区域</li>
+<li>将它放回空闲结构, 供后续分配使用</li>
+</ol>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">T* p = new T;<br>delete p;<br></code></pre></td></tr></table></figure>
+
+<p>(通常会先调用 T 的析构函数)</p>
+<p><code>delete[]</code> 还涉及到要析构多少个元素:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">T* p = new T[n];<br>delete[] p;<br></code></pre></td></tr></table></figure>
+
+<p>常见的做法是在数组前额外保存元素个数, 这段信息称为 <code>array cookie</code>. 执行 <code>delete[] p</code> 时, 编译期生成的代码会:</p>
+<ol>
+<li>找到元素个数 <code>n</code></li>
+<li>按反向顺序析构元素 (挨个调用析构函数)</li>
+<li>找到传给函数的原始分配地址</li>
+<li>调用 <code>operator delete[]</code>, 由分配器归还整块内存</li>
+</ol>
+<h1 id="基本数据类型的数组使用delete可以释放完全吗"><a href="#基本数据类型的数组使用delete可以释放完全吗" class="headerlink" title="基本数据类型的数组使用delete可以释放完全吗"></a>基本数据类型的数组使用delete可以释放完全吗</h1><p>即使是 <code>int</code>, <code>char</code> 等基本类型的数组, 使用 <code>new[]</code> 分配后, 也必须使用 <code>delete[]</code>. 使用 <code>delete</code> 属于未定义行为, 不能保证正确释放.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span>* p = new <span class="hljs-type">int</span>[<span class="hljs-number">100</span>];<br>delete[] p;<br></code></pre></td></tr></table></figure>
+
+<p>如果改成 <code>delete p;</code>, 它可能会释放整块内存. 比如分配器能根据地址找到整块内存.</p>
+<h1 id="Run-Time-Type-Info"><a href="#Run-Time-Type-Info" class="headerlink" title="Run Time Type Info"></a>Run Time Type Info</h1><p>Run Time Type Info (RTTI, 运行时类型信息), 能够让程序在运行时识别对象的实际类型, 并检查相关的继承关系.</p>
+<p>比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;typeinfo&gt;</span></span><br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Base</span> &#123;</span><br>    virtual ~Base() = <span class="hljs-keyword">default</span>;<br>&#125;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Derived</span> :</span> Base &#123;&#125;;<br><br>Derived obj;<br>Base* p = &amp;obj;<br><br><span class="hljs-type">const</span> <span class="hljs-built_in">std</span>::type_info&amp; info = typeid(*p);<br><span class="hljs-type">bool</span> is_derived = (info == typeid(Derived));<br></code></pre></td></tr></table></figure>
+
+<p>这里, 编译器知道 <code>p</code> 的类型是 <code>Base*</code>, 但它指向的完整对象实际上是 <code>Derived</code>. 因此这里的 <code>is_derived</code> 是 <code>true</code>.</p>
+<p>注意下面两个表达式的不同:</p>
+<ul>
+<li><code>typeid(p)</code>, 得到的类型信息是 <code>Base*</code>, 因为获取的是指针表达式本身的类型</li>
+<li><code>typeid(*p)</code>, 得到的类型信息是 <code>Derived</code>, 是所指向的多态对象的动态类型</li>
+</ul>
+<p>只有对多态类类型的对象表达式进行查询时, <code>typeid</code> 才会获取动态类型. 普通类型使用 <code>typeid</code> 时, 比如 <code>typeid(int)</code>, 不需要从对象的虚表中查找.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;typeinfo&gt;</span></span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">()</span> &#123;<br>    <span class="hljs-type">int</span> x = <span class="hljs-number">42</span>;<br>    <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; typeid(x).name() &lt;&lt; <span class="hljs-built_in">std</span>::<span class="hljs-built_in">endl</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>RTTI 的存储位置取决于 C++ ABI, 在 Linux 上 GCC&#x2F;Clang 常用的 Itanium C++ ABI 中, 会在虚表中保存指向 <code>type_info</code> 对象的指针, 位置在对象的 vptr (vtable pointer) 所指的位置之前的一个槽位, 通常记作 <code>vptr[-1]</code>.</p>
+<p>需要注意, 虚表内放的都是指针, 完整的 RTTI 类型信息对象保存在别的位置.</p>
+<p>这里也可以看出, vptr 不一定指向整个虚表的最开头, 第一个虚函数指针前可能存放了别的指针.</p>
+<p>RTTI 的查找过程是: 读取 <code>vptr</code>, 从虚表中找到类型信息指针, 根据指针找到 RTTI 对象, 以 <code>const std::type_info&amp;</code> 的形式返回给程序.</p>
+<h1 id="dynamic-cast"><a href="#dynamic-cast" class="headerlink" title="dynamic_cast"></a><code>dynamic_cast</code></h1><p><code>dynamic_cast</code> 的使用场景是: 手里只有一个基类指针或引用, 想确认它实际指向的对象是否支持某个派生类的能力. </p>
+<p>比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span><br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Animal</span> &#123;</span><br>    virtual ~Animal() = <span class="hljs-keyword">default</span>;<br>&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Dog</span> :</span> Animal &#123;<br>    <span class="hljs-type">void</span> <span class="hljs-title function_">bark</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;汪\n&quot;</span>;<br>    &#125;<br>&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Cat</span> :</span> Animal &#123;&#125;;<br><br><span class="hljs-type">void</span> <span class="hljs-title function_">try_bark</span><span class="hljs-params">(Animal* animal)</span> &#123;<br>    <span class="hljs-keyword">if</span> (Dog* dog = dynamic_cast&lt;Dog*&gt;(animal)) &#123;<br>        dog-&gt;bark();<br>    &#125;<br>&#125;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">()</span> &#123;<br>    Dog dog;<br>    Cat cat;<br><br>    try_bark(&amp;dog);<br>    try_bark(&amp;cat);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>转换成功时能得到目标类型指针, 转换失败则得到 <code>nullptr</code>.</p>
+<p>这里本质也需要 RTTI, 因为编译器虽然知道 <code>animal</code> 的静态类型是 <code>Animal*</code>, 但无法判断是 <code>Dog</code> 还是 <code>Cat</code>. 需要在运行时:</p>
+<ol>
+<li>通过对象的虚表关联信息, 取得实际类型的 RTTI</li>
+<li>结合源类型 <code>Animal</code>, 目标类型 <code>Dog</code>, 检查继承关系</li>
+<li>如果转换成立, 计算目标对象或子对象的地址</li>
+<li>返回该地址, 否则返回 <code>nullptr</code></li>
+</ol>
+<p>如果不是转换指针, 而是引用, 失败处理会有所不同:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">Dog&amp; dog = dynamic_cast&lt;Dog&amp;&gt;(animal_ref);<br></code></pre></td></tr></table></figure>
+
+<p>成功是得到绑定源对象的 <code>Animal&amp;</code>, 失败会抛出 <code>std::bad_cast</code>, 因为引用没有对应的空引用结果.</p>
+<h1 id="NULL-和-nullptr-的区别"><a href="#NULL-和-nullptr-的区别" class="headerlink" title="NULL 和 nullptr 的区别"></a>NULL 和 nullptr 的区别</h1><p>在 C++11 及以后, 表示空指针优先使用 <code>nullptr</code>.</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th><code>NULL</code></th>
+<th><code>nullptr</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本质</td>
+<td>宏, 定义由实现决定</td>
+<td>C++ 引入的关键字</td>
+</tr>
+<tr>
+<td>类型</td>
+<td>取决于宏展开的结果, 常见为整数类型</td>
+<td>专门的 <code>std::nullptr_t</code></td>
+</tr>
+<tr>
+<td>含义</td>
+<td>表示空指针常量, 但常见定义有整数身份</td>
+<td>专门用于表达空指针</td>
+</tr>
+</tbody></table>
+<p>C++ 中规定: 值为零的整数字面量, 可以转换为空指针. </p>
+<p>因此下面写法都是合法的:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span>* p = <span class="hljs-number">0</span>;<br><span class="hljs-type">int</span>* q = <span class="hljs-literal">NULL</span>;<br><span class="hljs-type">int</span>* r = nullptr;<br></code></pre></td></tr></table></figure>
+
+<p>这里的问题是, <code>0</code> 首先是整数, 然后才会考虑在指针上下文中转换成空指针:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">process</span><span class="hljs-params">(<span class="hljs-type">int</span> value)</span>;<br><span class="hljs-type">void</span> <span class="hljs-title function_">process</span><span class="hljs-params">(<span class="hljs-type">int</span>* ptr)</span>;<br><br>process(<span class="hljs-number">0</span>);<br></code></pre></td></tr></table></figure>
+
+<p>这里会调用 <code>process(int)</code>. 如果某个实现把 <code>NULL</code> 定义成 <code>0</code>, 那么:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">process(<span class="hljs-literal">NULL</span>);<br></code></pre></td></tr></table></figure>
+
+<p>也会调用整数版本. 但原本想表达的是传入空指针.</p>
+<p>如果 <code>NULL</code> 展开成其他形式, 还可能会调用其他的重载版本.</p>
+<p>引入 <code>nullptr</code> 则能让空指针拥有独立的类型. <code>process(nullptr)</code> 就只会触发 <code>void process(int* ptr)</code>.</p>
+<h1 id="C-中对象的构造顺序和析构顺序"><a href="#C-中对象的构造顺序和析构顺序" class="headerlink" title="C++中对象的构造顺序和析构顺序"></a>C++中对象的构造顺序和析构顺序</h1><p>规则是:</p>
+<ul>
+<li>构造时, 先按声明顺序准备基类和成员, 最后执行本类的构造函数体 (先执行基类构造函数, 再创建好成员用于接收)</li>
+<li>析构时, 先执行本类析构函数体, 再按相反顺序销毁成员和基类</li>
+</ul>
+<p>比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span><br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Base1</span> &#123;</span><br>    Base1() &#123; <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;Base1()\n&quot;</span>; &#125;<br>    ~Base1() &#123; <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;~Base1()\n&quot;</span>; &#125;<br>&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Base2</span> &#123;</span><br>    Base2() &#123; <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;Base2()\n&quot;</span>; &#125;<br>    ~Base2() &#123; <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;~Base2()\n&quot;</span>; &#125;<br>&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Member</span> &#123;</span><br>    <span class="hljs-type">const</span> <span class="hljs-type">char</span>* name;<br><br>    explicit <span class="hljs-title function_">Member</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">char</span>* n)</span> : <span class="hljs-title function_">name</span><span class="hljs-params">(n)</span> &#123;<br>        <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; name &lt;&lt; <span class="hljs-string">&quot;()\n&quot;</span>;<br>    &#125;<br><br>    ~Member() &#123;<br>        <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;~&quot;</span> &lt;&lt; name &lt;&lt; <span class="hljs-string">&quot;()\n&quot;</span>;<br>    &#125;<br>&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Derived</span> :</span> Base1, Base2 &#123;<br>    Member m1;<br>    Member m2;<br><br>    Derived()<br>        : Base2(), Base1(), m2(<span class="hljs-string">&quot;m2&quot;</span>), m1(<span class="hljs-string">&quot;m1&quot;</span>) &#123;<br>        <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;Derived()\n&quot;</span>;<br>    &#125;<br><br>    ~Derived() &#123;<br>        <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; <span class="hljs-string">&quot;~Derived()\n&quot;</span>;<br>    &#125;<br>&#125;;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">()</span> &#123;<br>    Derived obj;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>输出:</p>
+<figure class="highlight scss"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs scss"><span class="hljs-built_in">Base1</span>()<br><span class="hljs-built_in">Base2</span>()<br><span class="hljs-built_in">m1</span>()<br><span class="hljs-built_in">m2</span>()<br><span class="hljs-built_in">Derived</span>()<br>~<span class="hljs-built_in">Derived</span>()<br>~<span class="hljs-built_in">m2</span>()<br>~<span class="hljs-built_in">m1</span>()<br>~<span class="hljs-built_in">Base2</span>()<br>~<span class="hljs-built_in">Base1</span>()<br></code></pre></td></tr></table></figure>
+
+<p>注意构造函数中的初始化列表只是决定 “用什么初始化”, 而不决定谁先初始化.</p>
+<p>具体来说顺序如下:</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>构造顺序</th>
+<th>析构顺序</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>虚基类</td>
+<td>本类析构函数体</td>
+</tr>
+<tr>
+<td>2</td>
+<td>非虚直接基类, 按继承列表的声明顺序</td>
+<td>非静态成员, 按声明顺序</td>
+</tr>
+<tr>
+<td>3</td>
+<td>非静态成员, 按类内声明顺序</td>
+<td>非虚直接基类, 按继承列表的逆序</td>
+</tr>
+<tr>
+<td>4</td>
+<td>本类构造函数体</td>
+<td>虚基类, 按构造的逆序</td>
+</tr>
+</tbody></table>
+<p>每个基类, 每个类类型成员函数, 又按照自己的规则完成构造和析构.</p>
+<h1 id="直接-x2F-间接基类"><a href="#直接-x2F-间接基类" class="headerlink" title="直接&#x2F;间接基类"></a>直接&#x2F;间接基类</h1><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">A</span> &#123;</span>&#125;;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">B</span> :</span> public A &#123;&#125;;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">C</span> :</span> public B &#123;&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>对于 C 而言:</p>
+<ul>
+<li><code>B</code> 是直接基类, 因为 C 直接继承了 B</li>
+<li><code>A</code> 是间接基类, 因为中间隔着 B</li>
+</ul>
+<h1 id="虚继承"><a href="#虚继承" class="headerlink" title="虚继承"></a>虚继承</h1><p>虚继承, 主要用于让多条继承路径共享同一个基类子对象.</p>
+<p>假设有下面继承关系:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">A</span> &#123;</span><br>    <span class="hljs-type">int</span> value = <span class="hljs-number">0</span>;<br>&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">B</span> :</span> public A &#123;&#125;;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">C</span> :</span> public A &#123;&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">D</span> :</span> public B, public C &#123;&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>B 和 C 都继承 A, D 又同时继承 B, C, 这种叫菱形继承.</p>
+<p>在普通继承中, 一个 D 对象里面有:</p>
+<ul>
+<li>一个 B 子对象, 其中有一份 A</li>
+<li>一个 C 子对象, 其中也有一份 A</li>
+</ul>
+<p>所以一个 D 对象包含两份独立的 A 子对象, 也就有两个 <code>value</code> 成员.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">D d;<br><br>d.B::value = <span class="hljs-number">10</span>;<br>d.C::value = <span class="hljs-number">20</span>;<br></code></pre></td></tr></table></figure>
+
+<p>这两次赋值都能修改不同的成员数据. 但如果写为:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">d.value = <span class="hljs-number">20</span>;<br></code></pre></td></tr></table></figure>
+
+<p>就会编译失败, 因为编译器不知道你要访问哪一份 <code>A::value</code>.</p>
+<p>如果希望两条继承路径共享一份 A, 就让 <code>B</code>, <code>C</code> 虚继承 <code>A</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">A</span> &#123;</span><br>    <span class="hljs-type">int</span> value = <span class="hljs-number">0</span>;<br>&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">B</span> :</span> virtual public A &#123;&#125;;<br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">C</span> :</span> virtual public A &#123;&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">D</span> :</span> public B, public C &#123;&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>此时:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">D d;<br><br>d.value = <span class="hljs-number">10</span>;<br>d.B::value = <span class="hljs-number">20</span>;<br></code></pre></td></tr></table></figure>
+
+<p>访问的都是同一个 A 子对象的成员.</p>
+<p>虚基类就是继承链中通过 <code>virtual</code> 引入的基类.</p>
+<h1 id="explicit-前缀"><a href="#explicit-前缀" class="headerlink" title="explicit 前缀"></a>explicit 前缀</h1><p><code>explicit</code> 表示, 这个构造函数或转换函数, 只能在明确允许的转换场景中使用, 不能让编译器随意进行隐式转换.</p>
+<p>主要的用途就是修饰构造函数, 并且防止编译器自动转换类型.</p>
+<p>比如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Number</span> &#123;</span><br>public:<br>    Number(<span class="hljs-type">int</span> value) : value_(value) &#123;&#125;<br><br>private:<br>    <span class="hljs-type">int</span> value_;<br>&#125;;<br><br><span class="hljs-type">void</span> <span class="hljs-title function_">print</span><span class="hljs-params">(Number n)</span> &#123;&#125;<br></code></pre></td></tr></table></figure>
+
+<p>虽然 <code>print</code> 要求接收 <code>Number</code>, 但下面代码可以通过编译:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">print(<span class="hljs-number">10</span>);<br></code></pre></td></tr></table></figure>
+
+<p>因为编译器发现, 传入的参数恰好可以传给 <code>Number</code> 构造函数得到 <code>Number</code> 对象, 于是它自动用 <code>10</code> 构造了一个 <code>Number</code> 对象. 这种就叫隐式转换.</p>
+<p>同理, 下面也是合法的:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">Number n = <span class="hljs-number">10</span>;<br></code></pre></td></tr></table></figure>
+
+<p>(这是初始化, 因此涉及到构造函数而非赋值)</p>
+<p>加上 <code>explicit</code> 后:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Number</span> &#123;</span><br>public:<br>    explicit <span class="hljs-title function_">Number</span><span class="hljs-params">(<span class="hljs-type">int</span> value)</span> : <span class="hljs-title function_">value_</span><span class="hljs-params">(value)</span> &#123;&#125;<br><br>private:<br>    <span class="hljs-type">int</span> value_;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>此时各种写法:</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>能否编译</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Number n(10)</code></td>
+<td>可以</td>
+<td>直接初始化, 明确要求构造 <code>Number</code></td>
+</tr>
+<tr>
+<td><code>Number n&#123;10&#125;</code></td>
+<td>可以</td>
+<td>直接列表初始化</td>
+</tr>
+<tr>
+<td><code>Number n = 10;</code></td>
+<td>不可以</td>
+<td>拷贝初始化不能使用该 <code>explicit</code> 构造函数</td>
+</tr>
+<tr>
+<td><code>Number n = &#123;10&#125;;</code></td>
+<td>不可以</td>
+<td>拷贝列表初始化不允许最终选中 <code>explicit</code> 构造函数</td>
+</tr>
+<tr>
+<td><code>print(10);</code></td>
+<td>不可以</td>
+<td>需要从 <code>int</code> 隐式转换为 <code>Number</code></td>
+</tr>
+<tr>
+<td><code>print(Number&#123;10&#125;);</code></td>
+<td>可以</td>
+<td>明确构造 <code>Number</code></td>
+</tr>
+</tbody></table>
+<p><code>explicit</code> 也可以修饰类型转换函数, 如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Handle</span> &#123;</span><br>public:<br>    explicit operator <span class="hljs-title function_">bool</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> &#123;<br>        <span class="hljs-keyword">return</span> valid_;<br>    &#125;<br><br>private:<br>    <span class="hljs-type">bool</span> valid_ = <span class="hljs-literal">true</span>;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<h1 id="volatile-类型限定符"><a href="#volatile-类型限定符" class="headerlink" title="volatile 类型限定符"></a>volatile 类型限定符</h1><p><code>volatile</code> 是一个类型限定符, 用来告诉编译器: 该对象的访问具有特殊意义, 不能像普通变量那样随意省略或合并读写.</p>
+<p>主要原因是编译器优化会读写或合并一些访问, 而对于某些特殊地址的变量, 读写这个位置可能会触发硬件行为, 或者该位置的值会被硬件改变.</p>
+<p>下面是典型的一种编译器优化:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> x = <span class="hljs-number">10</span>;<br><br><span class="hljs-type">int</span> a = x;<br><span class="hljs-type">int</span> b = x;<br></code></pre></td></tr></table></figure>
+
+<p>编译器可以确定 <code>x</code> 没有变化, 因此没必要读取 <code>x</code> 两次, 它可能直接复用上一次读取的 <code>x</code> 值.</p>
+<p>但如果 <code>x</code> 对应一个硬件状态寄存器, 在两次读取之间, 值可能就发生了改变 (被硬件更新了), 因此第一次读到的值不能代表第二次的值.</p>
+<p><code>volatile</code> 能避免编译器做这种优化, 让读写都切实进行:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">volatile</span> <span class="hljs-type">int</span> status = <span class="hljs-number">0</span>;<br><br><span class="hljs-type">int</span> first = status;<br><span class="hljs-type">int</span> second = status;<br></code></pre></td></tr></table></figure>
+
+<p>这里编译器会读取 <code>status</code> 两次.</p>
+<p>写入也类似:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">volatile</span> <span class="hljs-type">int</span> command = <span class="hljs-number">0</span>;<br><br>command = <span class="hljs-number">1</span>;<br>command = <span class="hljs-number">2</span>;<br></code></pre></td></tr></table></figure>
+
+<h1 id="基类和派生类指针指向同一个派生类对象-地址是否一致"><a href="#基类和派生类指针指向同一个派生类对象-地址是否一致" class="headerlink" title="基类和派生类指针指向同一个派生类对象, 地址是否一致"></a>基类和派生类指针指向同一个派生类对象, 地址是否一致</h1><p>答案是: 不一定一致. 如果基类没有虚函数, 而派生类新增虚函数, 在常见实现中, 基类指针和派生类指针的地址通常不同.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span><br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Base</span> &#123;</span><br>    <span class="hljs-type">int</span> x = <span class="hljs-number">1</span>;<br>&#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Derived</span> :</span> Base &#123;<br>    <span class="hljs-type">int</span> y = <span class="hljs-number">2</span>;<br><br>    virtual <span class="hljs-type">void</span> <span class="hljs-title function_">f</span><span class="hljs-params">()</span> &#123;&#125;<br>&#125;;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">()</span> &#123;<br>    Derived obj;<br><br>    Derived* pd = &amp;obj;<br>    Base* pb = &amp;obj;<br><br>    <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; static_cast&lt;<span class="hljs-type">void</span>*&gt;(pd) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;<br>    <span class="hljs-built_in">std</span>::<span class="hljs-built_in">cout</span> &lt;&lt; static_cast&lt;<span class="hljs-type">void</span>*&gt;(pb) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>在 x86-64 GCC&#x2F;Clang 默认布局中, 这个对象通常类似:</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs cpp">Derived 对象<br>地址示例       内容<br><span class="hljs-number">0x1000</span>        vptr，指向 Derived 的虚表  ← pd<br><span class="hljs-number">0x1008</span>        Base::x                    ← pb<br><span class="hljs-number">0x100C</span>        Derived::y<br></code></pre></td></tr></table></figure>
+
+<p>但要注意, 下面结果是 <code>true</code>, 因为 <code>pd</code> 会被转换为 <code>Base*</code>, 其会调整地址:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">bool</span> same = (pd == pb)<br></code></pre></td></tr></table></figure>
+
+<p>如果要比较两者原本表示的地址, 可以写:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">bool</span> same_address =<br>    static_cast&lt;<span class="hljs-type">void</span>*&gt;(pd) == static_cast&lt;<span class="hljs-type">void</span>*&gt;(pb);<br></code></pre></td></tr></table></figure>
+
+<p>这里返回 <code>false</code>.</p>
+<h1 id="进程-线程和协程"><a href="#进程-线程和协程" class="headerlink" title="进程, 线程和协程"></a>进程, 线程和协程</h1><p>进程主要解决 “资源和隔离”, 线程主要解决 “执行和调度”, 协程主要解决 “如何暂停和恢复一段执行流程”.</p>
+<p>他们的关系通常是:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c">进程<br>├── 线程 A<br>│   ├── 协程 <span class="hljs-number">1</span><br>│   ├── 协程 <span class="hljs-number">2</span><br>│   └── 协程 <span class="hljs-number">3</span><br>└── 线程 B<br>    ├── 协程 <span class="hljs-number">4</span><br>    └── 协程 <span class="hljs-number">5</span><br></code></pre></td></tr></table></figure>
+
+<p>进程有独立的地址空间, 文件描述符, 堆, 信号等资源. 这种隔离的好处在于, 一个进程发生普通的非法内存访问, 通常不会直接破坏另一个进程的内存. 代价则是进程之间交换数据通常需要明确的通信机制, 比如管道, 消息队列, 共享内存.</p>
+<p>线程是进程里的一个执行流, 一个进程可以有多个线程. 内核调度器会决定哪个线程在什么时候, 哪个 CPU 核心上运行. 同一进程中的线程通常共享地址空间 (包括全局变量和堆中的对象), 进程级资源 (例如打开的文件) 等. 每个线程有自己独立的调用栈, 寄存器上下文 (例如程序计数器, 栈指针), 线程局部存储等.</p>
+<p>两个线程可以很方便地访问同一个对象, 但也容易发生数据竞争, 需要 <code>mutex</code>, <code>atomic</code> 等同步机制.</p>
+<p>虽然每个线程都有自己的栈, 但这不意味其他线程无法访问这个栈. 把局部变量的地址交给另一个线程, 它也能访问该对象.</p>
+<p>协程, 指执行流能够挂起并在之后恢复执行. 挂起时需要保存后续执行所需的状态, 例如执行位置和局部变量. 恢复时从挂起位置继续运行.</p>
+<p>一个汇总的比较:</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>进程</th>
+<th>线程</th>
+<th>协程</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主要作用</td>
+<td>资源管理, 隔离</td>
+<td>提供执行流</td>
+<td>组织可挂起和恢复的任务</td>
+</tr>
+<tr>
+<td>通常由谁调度</td>
+<td>OS 通过其线程安排执行</td>
+<td>OS内核</td>
+<td>用户态运行时或程序逻辑</td>
+</tr>
+<tr>
+<td>内存关系</td>
+<td>具有独立地址空间</td>
+<td>同进程线程共享地址空间</td>
+<td>同进程内同样共享地址空间</td>
+</tr>
+<tr>
+<td>独立执行状态</td>
+<td>包含一个或多个线程的状态</td>
+<td>栈, 寄存器等</td>
+<td>挂起位置, 局部状态等</td>
+</tr>
+<tr>
+<td>切换成本</td>
+<td>通常较高</td>
+<td>通常高于协程切换</td>
+<td>通常较低, 取决于实现</td>
+</tr>
+<tr>
+<td>常见用途</td>
+<td>服务隔离, 独立程序</td>
+<td>多核计算, 并行工作</td>
+<td>大量异步 I&#x2F;O</td>
+</tr>
+</tbody></table>
+<h1 id="进程间通信"><a href="#进程间通信" class="headerlink" title="进程间通信"></a>进程间通信</h1><p>进程间通信 (IPC, Inter-Process Communication) 主要解决两个问题: 进程之间如何交换数据, 以及如何协调执行.</p>
+<h2 id="管道"><a href="#管道" class="headerlink" title="管道"></a>管道</h2><p>一个管道包含两个文件描述符, 一个用于写入字节, 另一个用于读取字节. 可以把管道理解为操作系统管理的一个缓冲区.</p>
+<p>例如 Shell 中:</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh"><span class="hljs-built_in">ls</span> | <span class="hljs-built_in">wc</span> -l<br></code></pre></td></tr></table></figure>
+
+<p>Shell 把 <code>ls</code> 的标准输出接到管道的写端, 把 <code>wc -l</code> 的标准输入接到管道的读端.</p>
+<p>管道有两种常见形式:</p>
+<ul>
+<li>匿名管道, 通过传递文件描述符找到, 常用于父子进程, Shell 命令之间通信</li>
+<li>命名管道 FIFO, 通过文件系统中的路径打开</li>
+</ul>
+<p>比如:</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs sh"><span class="hljs-built_in">mkfifo</span> hello<br><span class="hljs-built_in">cat</span> &lt; hello &amp; <span class="hljs-comment"># 从 hello 的读端读数据</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Hello World&quot;</span> &gt; hello <span class="hljs-comment"># 向 hello 的写端写数据</span><br></code></pre></td></tr></table></figure>
+
+<p>Linux 的管道是单向通信, 双向通信通常需要两条管道.</p>
+<p>需要注意管道是字节流, 不会保留消息边界. 比如你写入两次, 先写入 “ABC”, 再写入 “DEF”. 读端会一次读到 “ABCFEF”.</p>
+<h2 id="消息队列"><a href="#消息队列" class="headerlink" title="消息队列"></a>消息队列</h2><p>消息队列与管道最直观的区别是保留消息边界, 能够以完整消息为单位发送和接收.</p>
+<h2 id="信号量"><a href="#信号量" class="headerlink" title="信号量"></a>信号量</h2><p>信号量维护一个非负计数器, 用于进程同步.</p>
+<p>它主要提供两个操作:</p>
+<ul>
+<li><code>wait</code>, 申请一个名额, 有名额则让计数器减 <code>1</code>, 没有则等待</li>
+<li><code>post</code>, 增加一个名额, 让计数器加 <code>1</code></li>
+</ul>
+<p>比如有 3 个可供进程使用的缓冲区, 就可以把信号量初始化为 3:</p>
+<figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs css">初始值：<span class="hljs-number">3</span><br>进程 <span class="hljs-selector-tag">A</span> 申请成功：<span class="hljs-number">2</span><br>进程 <span class="hljs-selector-tag">B</span> 申请成功：<span class="hljs-number">1</span><br>进程 C 申请成功：<span class="hljs-number">0</span><br>进程 D 申请：等待<br></code></pre></td></tr></table></figure>
+
+<h2 id="共享内存"><a href="#共享内存" class="headerlink" title="共享内存"></a>共享内存</h2><p>共享内存让双方直接访问同一片存储. 双方映射的虚拟地址可能不同, 但访问的是同一份底层数据.</p>
+<p>映射建立后, 可以直接读写共享数据, 避免每次交换都通过发送, 接收接口搬运整份内容. 不过, 共享内存不会自动解决并发冲突, 需要明确同步规则.</p>
+<h2 id="Socket"><a href="#Socket" class="headerlink" title="Socket"></a>Socket</h2><p>Socket 提供通信端点, 既可以用于本机, 也可以用于跨机器通信. Socket 不能与 TCP, 它是一套通信接口, 可以承载不同的通信方式.</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>通信范围</th>
+<th>数据特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unix Domain Socket</td>
+<td>同一台机器</td>
+<td>可选择字节流或保留消息边界的类型</td>
+</tr>
+<tr>
+<td>TCP Socket</td>
+<td>本机或跨机器</td>
+<td>可靠, 有序, 双向的字节流</td>
+</tr>
+<tr>
+<td>UDP Socket</td>
+<td>本机或跨机器</td>
+<td>数据报, 保留边界, 不保证到达和顺序</td>
+</tr>
+</tbody></table>
+<p>Unix Domain Socket 适合于本机客户端与后台服务之间通信, 还能传递文件描述符.</p>
+<h1 id="I-x2F-O-多路复用"><a href="#I-x2F-O-多路复用" class="headerlink" title="I&#x2F;O 多路复用"></a>I&#x2F;O 多路复用</h1><p><code>select</code>, <code>poll</code>, <code>epoll</code> 都是 I&#x2F;O 多路复用的机制: 让一个线程同时等待多个文件描述符, 发现哪些已经可以读写.</p>
+<p>它们本身不负责传输业务数据, 只是通知哪些连接可以处理了, 之后程序可以通过这些判断调用 <code>read</code>, <code>recv</code>, <code>write</code> 等函数.</p>
+<p>先理解下为什么需要它们. 假设服务器连接了 1000 个客户端, 如果依次阻塞读取:</p>
+<figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs css">读取连接 <span class="hljs-selector-tag">A</span> → <span class="hljs-selector-tag">A</span> 没数据，阻塞<br>读取连接 <span class="hljs-selector-tag">B</span> → 即使 <span class="hljs-selector-tag">B</span> 已经有数据，也暂时处理不到<br></code></pre></td></tr></table></figure>
+
+<p>可以为每个连接都创建一个线程单独阻塞处理. 但连接很多时, 线程资源和调度开销也会增加.</p>
+<p>I&#x2F;O 多路复用提供的方式是: 一个线程等待 1000 个连接, 发现哪些就绪了, 就通知处理.</p>
+<h2 id="select"><a href="#select" class="headerlink" title="select"></a>select</h2><p><code>select</code> 接收三组集合:</p>
+<ul>
+<li>读集合: 关心哪些描述符可读</li>
+<li>写集合: 关系哪些描述符可写</li>
+<li>异常条件集合: 携带数据条件</li>
+</ul>
+<p>调用 <code>select</code> 后, 内核会检查并等待. <code>select</code> 返回时, 集合中只留下就绪的描述符, 程序可以遍历集合, 处理就绪项.</p>
+<p>有 3 个主要特点:</p>
+<ol>
+<li>集合会被修改. 下次调用时, 需要重新准备待监控集合</li>
+<li>每次调用都要传入集合, 并检查描述符范围</li>
+<li>常见 Linux&#x2F;glibc 的 <code>fd_set</code> 有固定限制, 比如 <code>FD_SETSIZE</code> 通常是 <code>1024</code>, 要求加入集合的描述符编号小于它</li>
+</ol>
+<h2 id="poll"><a href="#poll" class="headerlink" title="poll"></a>poll</h2><p><code>poll</code> 和 <code>select</code> 类似, 但不使用固定集合, 而是改用数组, 消除了 <code>select</code> 的固定集合限制, 但仍然需要扫描.</p>
+<p>数组中的每个元素类似:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">pollfd</span> &#123;</span><br>    <span class="hljs-type">int</span> fd;<br>    <span class="hljs-type">short</span> events;<br>    <span class="hljs-type">short</span> revents;<br>&#125;;<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>fd</code> 是要监控的描述符</li>
+<li><code>events</code> 是关心哪些事件</li>
+<li><code>revents</code> 是实际发生了哪些事件, 并由内核填写</li>
+</ul>
+<h2 id="epoll"><a href="#epoll" class="headerlink" title="epoll"></a>epoll</h2><p><code>epoll</code> 是 Linux 提供的机制, 它把 “登记监控对象” 和 “等待就绪事件” 分开. 主要使用三个接口:</p>
+<ul>
+<li><code>epoll_create1</code>, 创建一个 <code>epoll</code> 实例</li>
+<li><code>epoll_ctl</code>, 添加, 修改, 删除监控项</li>
+<li><code>epoll_wait</code>, 等待并取回就绪事件</li>
+</ul>
+<p>假设有 10 万个连接, 当前只有 10 个活跃:</p>
+<ul>
+<li><code>select/poll</code> 会扫描整个监控集合</li>
+<li><code>epoll</code> 不需要提交并扫描整个监控集合, 而是直接返回活跃项</li>
+</ul>
+<p><code>epoll</code> 支持两种通知方式: 水平触发 <code>LT</code> 和边缘触发 <code>ET</code>.</p>
+<p>加入连接中来了 100 字节, 但程序只读走了 40 字节.</p>
+<p>使用 LT: 只要仍然满足就绪条件, 就可以继续通知.</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs tap">收到<span class="hljs-number"> 100 </span>字节 → 通知可读<br>读取<span class="hljs-number"> 40 </span>字节 → 剩下<span class="hljs-number"> 60 </span>字节<br>再次等待     → 仍然可以得到可读通知<br></code></pre></td></tr></table></figure>
+
+<p>使用 ET: 通知只与就绪状态变化, 相关 I&#x2F;O 事件有关, 不会因为还有数据没处理完, 就反复提醒.</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs tap">收到<span class="hljs-number"> 100 </span>字节 → 通知可读<br>读取<span class="hljs-number"> 40 </span>字节 → 剩下<span class="hljs-number"> 60 </span>字节<br>再次等待     → 可能没有新的通知<br></code></pre></td></tr></table></figure>
 
                 
               </div>

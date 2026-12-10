@@ -16,15 +16,15 @@
   <meta name="author" content="Jie">
   <meta name="keywords" content="">
   
-    <meta name="description" content="LFSLFS (Large File Storage, 大文件存储), 是 Git 的扩展, 用来管理模型, 贴图, 音频和视频等大文件. 其核心做法是: Git 提交中保存一个很小的 “指针文件”, 大文件的实际内容单独存储. 普通 Git 会保留文件历史, 对于代码, 压缩存储等通常比较有效. 但频繁修改的大型二进制资源, 可能让仓库历史快速膨胀. 使用 LFS 后:  Git 提交历史只保留">
+    <meta name="description" content="worktreegit worktree 可以让同一个 Git 仓库同时存在于多个目录, 各自 checkout 不同分支且互不干扰. 最初 git clone 的那个目录是 main worktree, 后续用 git worktree add 新增的工作目录称 linked worktree. 所有 worktree 共享同一个 .git, ref 和 config. 需要注意同一个分支不能同">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Git-技巧积累">
 <meta property="og:url" content="http://example.com/2023/01/19/Git-%E6%8A%80%E5%B7%A7%E7%A7%AF%E7%B4%AF/index.html">
 <meta property="og:site_name" content="Hexo">
-<meta property="og:description" content="LFSLFS (Large File Storage, 大文件存储), 是 Git 的扩展, 用来管理模型, 贴图, 音频和视频等大文件. 其核心做法是: Git 提交中保存一个很小的 “指针文件”, 大文件的实际内容单独存储. 普通 Git 会保留文件历史, 对于代码, 压缩存储等通常比较有效. 但频繁修改的大型二进制资源, 可能让仓库历史快速膨胀. 使用 LFS 后:  Git 提交历史只保留">
+<meta property="og:description" content="worktreegit worktree 可以让同一个 Git 仓库同时存在于多个目录, 各自 checkout 不同分支且互不干扰. 最初 git clone 的那个目录是 main worktree, 后续用 git worktree add 新增的工作目录称 linked worktree. 所有 worktree 共享同一个 .git, ref 和 config. 需要注意同一个分支不能同">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2023-01-19T08:54:40.000Z">
-<meta property="article:modified_time" content="2026-11-30T08:50:01.598Z">
+<meta property="article:modified_time" content="2026-12-05T01:12:34.051Z">
 <meta property="article:author" content="Jie">
 <meta name="twitter:card" content="summary_large_image">
   
@@ -437,7 +437,7 @@ path.outline_glyph {
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          10k 字
+          11k 字
         
       </span>
     
@@ -448,7 +448,7 @@ path.outline_glyph {
         
         
         
-          86 分钟
+          91 分钟
         
       </span>
     
@@ -491,7 +491,29 @@ path.outline_glyph {
             
               <div class="markdown-body">
                 
-                <h1 id="LFS"><a href="#LFS" class="headerlink" title="LFS"></a>LFS</h1><p>LFS (Large File Storage, 大文件存储), 是 Git 的扩展, 用来管理模型, 贴图, 音频和视频等大文件.</p>
+                <h1 id="worktree"><a href="#worktree" class="headerlink" title="worktree"></a>worktree</h1><p><code>git worktree</code> 可以让同一个 Git 仓库同时存在于多个目录, 各自 <code>checkout</code> 不同分支且互不干扰.</p>
+<p>最初 <code>git clone</code> 的那个目录是 <code>main worktree</code>, 后续用 <code>git worktree add</code> 新增的工作目录称 <code>linked worktree</code>. 所有 worktree 共享同一个 <code>.git</code>, <code>ref</code> 和 <code>config</code>.</p>
+<p>需要注意同一个分支不能同时被两个 worktree checkout.</p>
+<h2 id="查看所有-worktree"><a href="#查看所有-worktree" class="headerlink" title="查看所有 worktree"></a>查看所有 worktree</h2><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh">git worktree list<br></code></pre></td></tr></table></figure>
+
+<h2 id="新增一个-worktree"><a href="#新增一个-worktree" class="headerlink" title="新增一个 worktree"></a>新增一个 worktree</h2><p>基于当前分支新建一个 worktree 到指定目录:</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh">git worktree add ../project-hotfix<br></code></pre></td></tr></table></figure>
+
+<p>基于指定分支新建 worktree, 并自动切换到该分支:</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh">git worktree add ../project-hotfix feature/xxx<br></code></pre></td></tr></table></figure>
+
+<p>新建分支并创建 worktree:</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh">git worktree add -b new_branch target_dir base_branch<br></code></pre></td></tr></table></figure>
+
+<h2 id="进入-worktree-工作"><a href="#进入-worktree-工作" class="headerlink" title="进入 worktree 工作"></a>进入 worktree 工作</h2><p>进入对应目录即可:</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs sh"><span class="hljs-built_in">cd</span> build/final-hackathon<br>git status<br></code></pre></td></tr></table></figure>
+
+<h2 id="删除-worktree"><a href="#删除-worktree" class="headerlink" title="删除 worktree"></a>删除 worktree</h2><p>删除对应 worktree 目录后 <code>prune</code>:</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs sh"><span class="hljs-built_in">rm</span> -rf target_dir<br>git worktree prune<br></code></pre></td></tr></table></figure>
+
+<h2 id="移动-worktree"><a href="#移动-worktree" class="headerlink" title="移动 worktree"></a>移动 worktree</h2><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh">git worktree move old_path new_path<br></code></pre></td></tr></table></figure>
+
+<h1 id="LFS"><a href="#LFS" class="headerlink" title="LFS"></a>LFS</h1><p>LFS (Large File Storage, 大文件存储), 是 Git 的扩展, 用来管理模型, 贴图, 音频和视频等大文件.</p>
 <p>其核心做法是: Git 提交中保存一个很小的 “指针文件”, 大文件的实际内容单独存储.</p>
 <p>普通 Git 会保留文件历史, 对于代码, 压缩存储等通常比较有效. 但频繁修改的大型二进制资源, 可能让仓库历史快速膨胀.</p>
 <p>使用 LFS 后:</p>
