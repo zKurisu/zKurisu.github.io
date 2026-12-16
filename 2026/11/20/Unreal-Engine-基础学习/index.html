@@ -16,13 +16,17 @@
   <meta name="author" content="Jie">
   <meta name="keywords" content="">
   
-    <meta name="description" content="B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程 Intro这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容. 常见的 UE classes 在多人游戏中的位置和功能 GameMode, 只存在于 Server GameState, Server 和所有 Clients 都有 PlayerState, Server 和所有 Client">
+    <meta name="description" content="B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程 Intro这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容. 持续尝试初始化通常情况下, 初始化都在 BeginPlay() 中完成, 但一些内容如 PlayerState 需要从服务端同步以进行初始化:  游戏开始第一帧, Character 执行 BeginPlay(), 但 Get">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Unreal-Engine-基础学习">
 <meta property="og:url" content="http://example.com/2026/11/20/Unreal-Engine-%E5%9F%BA%E7%A1%80%E5%AD%A6%E4%B9%A0/index.html">
 <meta property="og:site_name" content="Hexo">
-<meta property="og:description" content="B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程 Intro这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容. 常见的 UE classes 在多人游戏中的位置和功能 GameMode, 只存在于 Server GameState, Server 和所有 Clients 都有 PlayerState, Server 和所有 Client">
+<meta property="og:description" content="B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程 Intro这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容. 持续尝试初始化通常情况下, 初始化都在 BeginPlay() 中完成, 但一些内容如 PlayerState 需要从服务端同步以进行初始化:  游戏开始第一帧, Character 执行 BeginPlay(), 但 Get">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/img/ue-dissolve-material-example.png">
+<meta property="og:image" content="http://example.com/img/ue-dissolve-material-example2.png">
+<meta property="og:image" content="http://example.com/img/ue-create-material-instance-example.png">
+<meta property="og:image" content="http://example.com/img/ue-not-spawn-if-collision.png">
 <meta property="og:image" content="http://example.com/img/ue-gameframework-in-multiplayer-game.png">
 <meta property="og:image" content="http://example.com/img/ue-create-custom-collision-channel.png">
 <meta property="og:image" content="http://example.com/img/ue-create-custom-collision-channel-for-skeletalmesh.png">
@@ -124,10 +128,10 @@
 <meta property="og:image" content="http://example.com/img/ue-download-animation-on-mixamo.png">
 <meta property="og:image" content="http://example.com/img/ue-download-turn-right-animation-on-mixamo.png">
 <meta property="article:published_time" content="2026-11-20T12:14:43.000Z">
-<meta property="article:modified_time" content="2026-12-14T12:41:43.768Z">
+<meta property="article:modified_time" content="2026-12-16T03:03:00.071Z">
 <meta property="article:author" content="Jie">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="http://example.com/img/ue-gameframework-in-multiplayer-game.png">
+<meta name="twitter:image" content="http://example.com/img/ue-dissolve-material-example.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -538,7 +542,7 @@ path.outline_glyph {
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          98k 字
+          103k 字
         
       </span>
     
@@ -549,7 +553,7 @@ path.outline_glyph {
         
         
         
-          813 分钟
+          855 分钟
         
       </span>
     
@@ -594,6 +598,101 @@ path.outline_glyph {
                 
                 <p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1AN4y1f745/?spm_id_from=333.788.player.switch&vd_source=bc8ddbb1a08707dc809c3fd9bb85290d&p=5">B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程</a></p>
 <h1 id="Intro"><a href="#Intro" class="headerlink" title="Intro"></a>Intro</h1><p>这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容.</p>
+<h1 id="持续尝试初始化"><a href="#持续尝试初始化" class="headerlink" title="持续尝试初始化"></a>持续尝试初始化</h1><p>通常情况下, 初始化都在 <code>BeginPlay()</code> 中完成, 但一些内容如 <code>PlayerState</code> 需要从服务端同步以进行初始化:</p>
+<ul>
+<li>游戏开始第一帧, Character 执行 <code>BeginPlay()</code>, 但 <code>GetPlayerState()</code> 返回空, 没法在此刻保存 <code>PlayerState</code> 引用</li>
+<li>游戏开始第二帧, <code>PlayerState</code> 引用仍未准备好</li>
+<li>游戏开始第三帧, <code>PlayerState</code> 引用有效, 可以保存和读取分数</li>
+</ul>
+<p>因此保存 <code>PlayerState</code> 不能放在 <code>BeginPlay()</code> 中完成. 可以将其放入 <code>Tick()</code>, 并且持续判断是否有效: 不有效则下一次 <code>Tick</code> 继续尝试获取; 若有效则什么都不做.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">ABlasterCharacter::PollInit</span><span class="hljs-params">()</span><br>&#123;<br>    <span class="hljs-keyword">if</span> (BlasterPlayerState == nullptr)<br>    &#123;<br>        BlasterPlayerState = GetPlayerState&lt;ABlasterPlayerState&gt;();<br>        <span class="hljs-keyword">if</span> (BlasterPlayerState)<br>        &#123;<br>            BlasterPlayerState-&gt;AddToScore(<span class="hljs-number">0.f</span>);<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h1 id="APlayerController-OnPossess"><a href="#APlayerController-OnPossess" class="headerlink" title="APlayerController::OnPossess"></a><code>APlayerController::OnPossess</code></h1><p><code>OnPossess</code>, 字面意思就是刚刚 <code>Possess</code> (接管) 一个 Pawn 的时候. 这个初始化逻辑可以重写.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">APlayerController::OnPossess(APawn* InPawn);<br></code></pre></td></tr></table></figure>
+
+<h1 id="Character-销毁后-Spawn-出的-ParticleSystem-依然存在"><a href="#Character-销毁后-Spawn-出的-ParticleSystem-依然存在" class="headerlink" title="Character 销毁后 Spawn 出的 ParticleSystem 依然存在"></a>Character 销毁后 Spawn 出的 ParticleSystem 依然存在</h1><p>在 character 的代码中, 用下面方式创建 particle system:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c">ElimBotComponent = UCascadeFunctionLibrary::SpawnEmitterAtLocation(<br>    GetWorld(),<br>    ElimBotEffect,<br>    ElimBotSpawnPoint,<br>    GetActorRotation()<br>);<br></code></pre></td></tr></table></figure>
+
+<p>这个 Component 其实会注册到 World 中, 因此 Character 本身被销毁时, 不会将其也销毁.</p>
+<p>可以这样手动销毁:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">ABlasterCharacter::Destroyed</span><span class="hljs-params">()</span><br>&#123;<br>    Super::Destroyed();<br><br>    <span class="hljs-keyword">if</span> (ElimBotComponent)<br>    &#123;<br>        ElimBotComponent-&gt;DestroyComponent();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h1 id="运行时设置-Material"><a href="#运行时设置-Material" class="headerlink" title="运行时设置 Material"></a>运行时设置 Material</h1><p>Material 的参数通常保存在 <code>UMaterialInstance</code> 中:</p>
+<figure class="highlight scss"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs scss">UMaterialInterface<br>└── UMaterialInstance<br>    ├── UMaterialInstanceConstant  (MIC，编辑器中的材质实例资产)<br>    └── UMaterialInstanceDynamic   (MID，运行时动态实例)<br></code></pre></td></tr></table></figure>
+
+<p>使用示例如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">UMaterialInstance* DissolveMaterialInstance;<br>UMaterialInstanceDynamic* DynamicDissolveMaterialInstance;<br></code></pre></td></tr></table></figure>
+<ul>
+<li>通常在编辑器中将一个 <code>UMaterialInstanceConstant</code> 赋值给这里的 <code>UMaterialInstance*</code>, 作为预设参数</li>
+<li>之后再运行时根据 <code>DissolveMaterialInstance</code> 创建一个 <code>Dynamic</code> 版, 然后变更参数并应用到角色上</li>
+</ul>
+<p>创建如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">DynamicDissolveMaterialInstance =<br>    UMaterialInstanceDynamic::Create(DissolveMaterialInstance, this);<br></code></pre></td></tr></table></figure>
+
+<p>设置 Material 到当前 Mesh:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">GetMesh()-&gt;SetMaterial(<span class="hljs-number">0</span>, DynamicDissolveMaterialInstance);<br></code></pre></td></tr></table></figure>
+
+<p>设置 Material 参数:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">DynamicDissolveMaterialInstance-&gt;SetScalarParameterValue(TEXT(<span class="hljs-string">&quot;Dissolve&quot;</span>), <span class="hljs-number">0.55f</span>);<br>DynamicDissolveMaterialInstance-&gt;SetScalarParameterValue(TEXT(<span class="hljs-string">&quot;Glow&quot;</span>), <span class="hljs-number">200.f</span>);<br></code></pre></td></tr></table></figure>
+
+<h1 id="TimelineComponent"><a href="#TimelineComponent" class="headerlink" title="TimelineComponent"></a>TimelineComponent</h1><p><code>TimelineComponent</code> 能够根据曲线推进并输出数值. 每次输出数值, 都会触发 <code>FOnTimelineFloat</code> 委托, 可以在回调函数中根据数值完成一些操作.</p>
+<p>声明 <code>TimelineComponent</code>, <code>FOnTimelineFloat</code> 如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c">UPROPERTY(VisibleAnywhere)<br>UTimelineComponent* DissolveTimeline;<br>FOnTimelineFloat DissolveTrack;<br></code></pre></td></tr></table></figure>
+
+<p>给 <code>FOnTimelineFloat</code> 绑定回调函数如:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">DissolveTrack.BindDynamic(this, &amp;ABlasterCharacter::UpdateDissolveMaterial);<br></code></pre></td></tr></table></figure>
+
+<p><code>UTimelineComponent</code> 需要知道用于推进的曲线和处理数值的委托:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">DissolveTimeline-&gt;AddInterpFloat(DissolveCurve, DissolveTrack);<br></code></pre></td></tr></table></figure>
+
+<p>开始推进曲线:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">DissolveTimeline-&gt;Play();<br></code></pre></td></tr></table></figure>
+
+<h1 id="Dissolve-material"><a href="#Dissolve-material" class="headerlink" title="Dissolve material"></a>Dissolve material</h1><p><img src="/../img/ue-dissolve-material-example.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/../img/ue-dissolve-material-example2.png" srcset="/img/loading.gif" lazyload></p>
+<p>后续可能得了解一下每个节点的作用, 以及为什么能达到这个效果.</p>
+<p>如果想在 runtime 调整这里的参数, 需要创建一个 material instance:</p>
+<p><img src="/../img/ue-create-material-instance-example.png" srcset="/img/loading.gif" lazyload></p>
+<h1 id="玩家数量多-spawn-位置少导致-spawn-失败"><a href="#玩家数量多-spawn-位置少导致-spawn-失败" class="headerlink" title="玩家数量多, spawn 位置少导致 spawn 失败"></a>玩家数量多, spawn 位置少导致 spawn 失败</h1><p>原因是这个设置:</p>
+<p><img src="/../img/ue-not-spawn-if-collision.png" srcset="/img/loading.gif" lazyload></p>
+<p>在 spawn 位置检测到碰撞时, 就会停止 spawn. 可以更改为 “Try to Adjust Location, But Always Spawn”.</p>
+<h1 id="Player-Respawn"><a href="#Player-Respawn" class="headerlink" title="Player Respawn"></a>Player Respawn</h1><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">TArray&lt;AActor*&gt; PlayerStarts;<br>UGameplayStatics::GetAllActorsOfClass(this, APlayerStart::StaticClass(), PlayerStarts);<br>int32 Selection = FMath::RandRange(<span class="hljs-number">0</span>, PlayerStarts.Num()<span class="hljs-number">-1</span>);<br>RestartPlayerAtPlayerStart(ElimmedController, PlayerStarts[Selection]);<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>GetAllActorsOfClass</code> 能找到当前世界中所有的 <code>APlayerStart</code> 并放入 <code>TArray</code></li>
+<li><code>RestartPlayerAtPlayerStart</code>, 在指定 <code>PlayerStart</code> 处为 Controller 重生一个 character</li>
+</ul>
+<h1 id="从-Character-一侧-detach-controller"><a href="#从-Character-一侧-detach-controller" class="headerlink" title="从 Character 一侧 detach controller"></a>从 Character 一侧 detach controller</h1><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">ElimmedCharacter-&gt;Reset();<br></code></pre></td></tr></table></figure>
+
+<p>这样销毁 <code>ElimmedCharacter</code> 时, 不会把 Controller 一起销毁:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">ElimmedCharacter-&gt;Destroy();<br></code></pre></td></tr></table></figure>
+
+<h1 id="获取游戏世界中的-GameMode"><a href="#获取游戏世界中的-GameMode" class="headerlink" title="获取游戏世界中的 GameMode"></a>获取游戏世界中的 GameMode</h1><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">ABlasterGameMode* BlasterGameMode = GetWorld()-&gt;GetAuthGameMode&lt;ABlasterGameMode&gt;();<br></code></pre></td></tr></table></figure>
+
+<h1 id="ApplyDamage"><a href="#ApplyDamage" class="headerlink" title="ApplyDamage"></a>ApplyDamage</h1><p><code>UGameplayStatics::ApplyDamage()</code> 会构造一个 damage event, 先调用受伤害 Actor 的 <code>TakeDamage()</code> 函数, 再触发 <code>OnTakeAnyDamage</code> 回调:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c">UGameplayStatics::ApplyDamage(<br>    OtherActor,<br>    Damage,<br>    GetInstigatorController(),<br>    this,<br>    UDamageType::StaticClass()<br>);<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>OtherActor</code> 是受到伤害的 Actor</li>
+<li><code>Damage</code> 是传递的伤害值</li>
+<li><code>GetInstigatorController()</code> 指出谁发起的攻击</li>
+<li><code>this</code>, 直接造成伤害的 Actor</li>
+<li><code>UDamageType::StaticClass()</code>, 伤害类型, 比如普通, 火焰, 电击等, 传递类信息, 便于后续处理</li>
+</ul>
+<p>通常 <code>OnTakeAnyDamage</code> 的回调只设置在 Server 端执行, 然后通过改变 Health 触发 Replication 来让 Clients 执行.</p>
+<h1 id="Super-放在函数体最后执行的场景"><a href="#Super-放在函数体最后执行的场景" class="headerlink" title="Super 放在函数体最后执行的场景"></a>Super 放在函数体最后执行的场景</h1><p>当父类的该函数会销毁对象时:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">AProjectile::OnHit</span><span class="hljs-params">(xxx)</span><br>&#123;<br>    ABlasterCharacter* BlasterCharacter = Cast&lt;ABlasterCharacter&gt;(OtherActor);<br>    <span class="hljs-keyword">if</span> (BlasterCharacter)<br>    &#123;<br>        BlasterCharacter-&gt;MulticastHit();<br>    &#125;<br><br>    Destroy();<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>子类如果一开始调用就 <code>Super::OnHit()</code>, 会导致对象被销毁, 因此需要放到最后:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">AProjectileBullet::OnHit</span><span class="hljs-params">(xxx)</span><br>&#123;<br>    ...<br>    Super::OnHit(HitComp, OtherActor, OtherComp, NormalImpulse, Hit);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h1 id="创建-CharacterOverlay-时的代码疑问"><a href="#创建-CharacterOverlay-时的代码疑问" class="headerlink" title="创建 CharacterOverlay 时的代码疑问"></a>创建 CharacterOverlay 时的代码疑问</h1><p>类的定义里有:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c">public:<br>    virtual <span class="hljs-type">void</span> <span class="hljs-title function_">DrawHUD</span><span class="hljs-params">()</span> override;<br><br>    UPROPERTY(EditAnywhere, Category = <span class="hljs-string">&quot;Player Stats&quot;</span>)<br>    TSubclassOf&lt;<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">UUserWidget</span>&gt;</span> CharacterOverlayClass;<br><br>    <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">UCharacterOverlay</span>* <span class="hljs-title">CharacterOverlay</span>;</span><br></code></pre></td></tr></table></figure>
+
+<p>创建 Widget 有:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">ABlasterHUD::AddCharacterOverlay</span><span class="hljs-params">()</span><br>&#123;<br>    APlayerController* PlayerController = GetOwningPlayerController();<br>    <span class="hljs-keyword">if</span> (PlayerController &amp;&amp; CharacterOverlayClass)<br>    &#123;<br>        CharacterOverlay = CreateWidget&lt;UCharacterOverlay&gt;(PlayerController, CharacterOverlayClass);<br>        CharacterOverlay-&gt;AddToViewport();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>我当时的疑问是: 为什么不直接用 <code>UCharacterOverlay</code> 来创建 Widget 呢? </p>
+<p>因为 <code>UCharacterOverlay</code> 只是一个基类, 他包含 progress bar 和 text 两个组件, 但是没有调整布局, 样式. 我们在 blueprint 中创建了一个 <code>WBP_CharacterOverlay</code> 继承这个类, 然后调整了样式. 最终需要用 <code>WBP_CharacterOverlay</code> 来创建 Widget, 而 <code>WBP_CharacterOverlay</code> 这个类的信息需要从 blueprint 中获取, 因此需要用 <code>CharacterClass</code> 来保存. 后续创建好的 <code>Widget</code> 保存在 <code>UCharacterOverlay*</code> 指针.</p>
+<h1 id="为什么-Health-信息保存在-Character-而非-PlayerState"><a href="#为什么-Health-信息保存在-Character-而非-PlayerState" class="headerlink" title="为什么 Health 信息保存在 Character 而非 PlayerState"></a>为什么 Health 信息保存在 Character 而非 PlayerState</h1><p>因为 PlayerState 通常随 Net Update 来同步, 速度较慢. Character 可以通过 damage event 和 replication 快速同步信息.</p>
 <h1 id="常见的-UE-classes-在多人游戏中的位置和功能"><a href="#常见的-UE-classes-在多人游戏中的位置和功能" class="headerlink" title="常见的 UE classes 在多人游戏中的位置和功能"></a>常见的 UE classes 在多人游戏中的位置和功能</h1><ul>
 <li><code>GameMode</code>, 只存在于 Server</li>
 <li><code>GameState</code>, Server 和所有 Clients 都有</li>
@@ -890,10 +989,20 @@ path.outline_glyph {
 <p>Projectile 自然不能是这种正方形, 调整方式是修改 Box Extent, 而不是 scale: </p>
 <p><img src="/../img/ue-collision-box-change-box-extent.png" srcset="/img/loading.gif" lazyload></p>
 <p>为了让这个 box 在游戏里直接显示, 可以取消勾选 <code>Hidden in Game</code>, 并且加粗 <code>Line Thickness</code>.</p>
-<h1 id="限制类引用必须继承自某个类"><a href="#限制类引用必须继承自某个类" class="headerlink" title="限制类引用必须继承自某个类"></a>限制类引用必须继承自某个类</h1><p>如:</p>
+<h1 id="保存类的描述对象"><a href="#保存类的描述对象" class="headerlink" title="保存类的描述对象"></a>保存类的描述对象</h1><p>UE 的反射系统为类提供了一个运行时的描述对象, 类型叫 <code>UClass</code>. 它记录这个类的信息, 如:</p>
+<ul>
+<li>类叫什么名字</li>
+<li>继承哪个父类</li>
+<li>有哪些经过反射注册的属性和函数</li>
+<li>如何创建这个类的对象</li>
+</ul>
+<p>可以这样获取并保存类信息:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">UClass* SomeClass = USomeClass::StaticClass();<br></code></pre></td></tr></table></figure>
+
+<p>如果想限制保存的类需要继承自某个类, 可以用 <code>TSubclassOf</code>:</p>
 <figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">private:<br>    TSubclassOf&lt;AProjectile&gt; ProjectileClass<br></code></pre></td></tr></table></figure>
 
-<p>意思是 <code>ProjectileClass</code> 这个引用必须继承自 <code>AProjectile</code>.</p>
+
 <h1 id="调整-Camera-位置"><a href="#调整-Camera-位置" class="headerlink" title="调整 Camera 位置"></a>调整 Camera 位置</h1><p>在学习使用 LineTrace 时, 会从 Crosshair 发出射线并在射线与物体发生碰撞的位置绘制 debug sphere, 由于 camera 中 character 本身默认就是屏幕中心, 导致角色身体把 debug sphere 遮挡住了. 这里考虑让 camera 往左或往右移动一点, 在 blueprint 中的调整为 (C++ 就是改成员变量):</p>
 <p><img src="/../img/ue-change-camera-spring-arm-offset.png" srcset="/img/loading.gif" lazyload></p>
 <p><img src="/../img/ue-debug-sphere-example.png" srcset="/img/loading.gif" lazyload></p>
