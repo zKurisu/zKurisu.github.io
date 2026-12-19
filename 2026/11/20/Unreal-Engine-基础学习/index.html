@@ -16,13 +16,16 @@
   <meta name="author" content="Jie">
   <meta name="keywords" content="">
   
-    <meta name="description" content="B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程 Intro这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容. 持续尝试初始化通常情况下, 初始化都在 BeginPlay() 中完成, 但一些内容如 PlayerState 需要从服务端同步以进行初始化:  游戏开始第一帧, Character 执行 BeginPlay(), 但 Get">
+    <meta name="description" content="B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程 Intro这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容. 帧同步和状态同步帧同步指 Clients 拿到信息后分别计算结果. 这要求 Clients 的初始逻辑, 计算逻辑等需要相同. 若存在随机数序列, 数值计算, 对象处理顺序不同等, 都可能导致两边的游戏逐渐失去一致性. 状态同">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Unreal-Engine-基础学习">
 <meta property="og:url" content="http://example.com/2026/11/20/Unreal-Engine-%E5%9F%BA%E7%A1%80%E5%AD%A6%E4%B9%A0/index.html">
 <meta property="og:site_name" content="Hexo">
-<meta property="og:description" content="B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程 Intro这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容. 持续尝试初始化通常情况下, 初始化都在 BeginPlay() 中完成, 但一些内容如 PlayerState 需要从服务端同步以进行初始化:  游戏开始第一帧, Character 执行 BeginPlay(), 但 Get">
+<meta property="og:description" content="B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程 Intro这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容. 帧同步和状态同步帧同步指 Clients 拿到信息后分别计算结果. 这要求 Clients 的初始逻辑, 计算逻辑等需要相同. 若存在随机数序列, 数值计算, 对象处理顺序不同等, 都可能导致两边的游戏逐渐失去一致性. 状态同">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/img/ue-syncing-time-example.png">
+<meta property="og:image" content="http://example.com/img/ue-add-notifiy-at-the-end-of-montage.png">
+<meta property="og:image" content="http://example.com/img/">
 <meta property="og:image" content="http://example.com/img/ue-dissolve-material-example.png">
 <meta property="og:image" content="http://example.com/img/ue-dissolve-material-example2.png">
 <meta property="og:image" content="http://example.com/img/ue-create-material-instance-example.png">
@@ -128,10 +131,10 @@
 <meta property="og:image" content="http://example.com/img/ue-download-animation-on-mixamo.png">
 <meta property="og:image" content="http://example.com/img/ue-download-turn-right-animation-on-mixamo.png">
 <meta property="article:published_time" content="2026-11-20T12:14:43.000Z">
-<meta property="article:modified_time" content="2026-12-16T03:03:00.071Z">
+<meta property="article:modified_time" content="2026-12-19T08:40:34.338Z">
 <meta property="article:author" content="Jie">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="http://example.com/img/ue-dissolve-material-example.png">
+<meta name="twitter:image" content="http://example.com/img/ue-syncing-time-example.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -542,7 +545,7 @@ path.outline_glyph {
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          103k 字
+          106k 字
         
       </span>
     
@@ -553,7 +556,7 @@ path.outline_glyph {
         
         
         
-          855 分钟
+          888 分钟
         
       </span>
     
@@ -598,6 +601,74 @@ path.outline_glyph {
                 
                 <p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1AN4y1f745/?spm_id_from=333.788.player.switch&vd_source=bc8ddbb1a08707dc809c3fd9bb85290d&p=5">B 站 Unreal Engine 5 C++ Multiplayer Shooter 教程</a></p>
 <h1 id="Intro"><a href="#Intro" class="headerlink" title="Intro"></a>Intro</h1><p>这部分记录会比较乱, 因为新内容会插在顶部便于我查看最新学到的内容.</p>
+<h1 id="帧同步和状态同步"><a href="#帧同步和状态同步" class="headerlink" title="帧同步和状态同步"></a>帧同步和状态同步</h1><p>帧同步指 Clients 拿到信息后分别计算结果. 这要求 Clients 的初始逻辑, 计算逻辑等需要相同. 若存在随机数序列, 数值计算, 对象处理顺序不同等, 都可能导致两边的游戏逐渐失去一致性.</p>
+<p>状态同步指权威 Server 完成计算并同步到其他 Clients.</p>
+<h1 id="调整-UE-Editor-配置以减轻渲染负担"><a href="#调整-UE-Editor-配置以减轻渲染负担" class="headerlink" title="调整 UE Editor 配置以减轻渲染负担"></a>调整 UE Editor 配置以减轻渲染负担</h1><p>可以在 <code>Config/DefaultEditor.ini</code> 中设置渲染比例, 抗锯齿, 帧率:</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs ini"><span class="hljs-section">[ConsoleVariables]</span><br><span class="hljs-comment">; Disable anti-aliasing</span><br><span class="hljs-attr">r.AntiAliasingMethod</span>=<span class="hljs-number">0</span><br><br><span class="hljs-comment">; Editor viewport: manual 50% rendering resolution</span><br><span class="hljs-attr">r.Editor.Viewport.ScreenPercentageMode.RealTime</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">r.Editor.Viewport.ScreenPercentageMode.NonRealTime</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">r.Editor.Viewport.MinRenderingResolution</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">r.Editor.Viewport.ScreenPercentage</span>=<span class="hljs-number">50</span><br><br><span class="hljs-comment">; PIE: use the game screen percentage below</span><br><span class="hljs-attr">r.Editor.Viewport.OverridePIEScreenPercentage</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">r.ScreenPercentage</span>=<span class="hljs-number">50</span><br><br><span class="hljs-comment">; Limit the Editor process to 30 FPS</span><br><span class="hljs-attr">t.MaxFPS</span>=<span class="hljs-number">30</span><br></code></pre></td></tr></table></figure>
+
+<p>在 <code>Config/DefaultEngine.ini</code> 中设置关闭 Lumen, 虚拟阴影和硬件光追支持:</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs ini"><span class="hljs-section">[/Script/Engine.RendererSettings]</span><br><span class="hljs-attr">r.DynamicGlobalIlluminationMethod</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">r.ReflectionMethod</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">r.Shadow.Virtual.Enable</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">r.RayTracing</span>=<span class="hljs-literal">False</span><br><span class="hljs-attr">r.RayTracing.RayTracingProxies.ProjectEnabled</span>=<span class="hljs-literal">False</span><br></code></pre></td></tr></table></figure>
+
+<p>在 <code>.config/Epic/UnrealEngine/5.9/Saved/Config/LinuxEditor/EditorSettings.ini</code> 文件中调整画质, 关闭实时缩略图:</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs ini"><span class="hljs-section">[ScalabilityGroups]</span><br><span class="hljs-attr">sg.ResolutionQuality</span>=<span class="hljs-number">50.000000</span><br><span class="hljs-attr">sg.ViewDistanceQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.AntiAliasingQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.ShadowQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.GlobalIlluminationQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.ReflectionQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.PostProcessQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.TextureQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.EffectsQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.FoliageQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.ShadingQuality</span>=<span class="hljs-number">0</span><br><span class="hljs-attr">sg.LandscapeQuality</span>=<span class="hljs-number">0</span><br><br><span class="hljs-section">[/Script/UnrealEd.ContentBrowserSettings]</span><br><span class="hljs-attr">RealTimeThumbnails</span>=<span class="hljs-literal">False</span><br><span class="hljs-attr">bEnableRealtimeMaterialInstanceThumbnails</span>=<span class="hljs-literal">False</span><br></code></pre></td></tr></table></figure>
+
+<h1 id="Match-State"><a href="#Match-State" class="headerlink" title="Match State"></a>Match State</h1><p>这里需要关注 <code>AGameModeBase</code> 和 <code>AGameMode</code> 的区别.</p>
+<p><code>AGameModeBase</code> 提供:</p>
+<ul>
+<li>Default Classes</li>
+<li>Spawns Player’s Pawns</li>
+<li>Restart Players</li>
+<li>Restart the Game</li>
+</ul>
+<p><code>AGameMode</code> 继承自 <code>AGameModeBase</code>, 还提供了:</p>
+<ul>
+<li>Match State</li>
+<li>Handling Match States</li>
+<li>Custom Match States</li>
+</ul>
+<p>默认的 States 定义在 <code>MatchState</code> namespace 下:</p>
+<ul>
+<li><code>EnteringMap</code>, 正在进入地图, 世界尚未完成初始化, <code>Actor</code> 尚未开始正常 <code>Tick</code></li>
+<li><code>WaitingToStart</code>, 世界已经可以运行, 但比赛尚未正式开始</li>
+<li><code>InProgress</code>, 比赛正式进行</li>
+<li><code>WaitingPostMatch</code>, 比赛已经结束, 但仍停留在当前地图, <code>Actor</code> 继续 <code>Tick</code></li>
+<li><code>LeavinMap</code>, 正在离开当前地图, 进入地图切换流程</li>
+<li><code>Aborted</code>, 比赛因异常终止, 无法正常继续</li>
+</ul>
+<p>一些 Match State 对应的查询, 设置接口;</p>
+<ul>
+<li><code>HasMatchStarted()</code>, 判断比赛是否已经进入 “开始之后” 的状态. 如果当前状态是 <code>EnteringMap</code> 和 <code>WaitingToStart</code>, 则返回 <code>false</code>; 其他状态返回 <code>true</code></li>
+<li><code>HasMatchEnded()</code>, 判断比赛是否进入比赛结束阶段. 状态在 <code>WaitingPostMatch</code> 和 <code>LeavingMap</code> 时返回 <code>true</code>; 其他状态返回 <code>false</code></li>
+<li><code>GetMatchState()</code>, 读取当前具体状态</li>
+<li><code>SetMatchState()</code>, 修改状态, 并执行切换流程</li>
+<li><code>OnMatchStateSet()</code>, 状态发生改变时触发的回调函数, 每个状态都有单独的处理函数</li>
+<li><code>StartMatch()</code>, 请求正式开始比赛, 会将 state 设置为 <code>MatchState::InProgress</code></li>
+</ul>
+<p>如果要自定义 Match State, 需要放在 <code>WaitingToStart</code> 和 <code>WaitingPostMatch</code> 之间.</p>
+<p>需要注意, 默认情况下, 引擎在 <code>WaitingToStart</code> 阶段发现有玩家时, 就会自动调用 <code>StartMatch()</code>. 如果想要手动调用, 可以设置 <code>bDelayStart</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">ABlasterGameMode::ABlasterGameMode()<br>&#123;<br>    bDelayedStart = <span class="hljs-literal">true</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>设置之后, 引擎会为每个玩家设置一个 Default Pawn, 没有 Mesh, 可以在 Level 中自由移动.</p>
+<p>可以自己设置一个 <code>warmup time</code>, 倒计时结束后在 <code>StartMatch()</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><code class="hljs c">ABlasterGameMode::ABlasterGameMode()<br>&#123;<br>    bDelayedStart = <span class="hljs-literal">true</span>;<br>&#125;<br><br><span class="hljs-type">void</span> <span class="hljs-title function_">ABlasterGameMode::BeginPlay</span><span class="hljs-params">()</span><br>&#123;<br>    Super::BeginPlay();<br><br>    LevelStartingTime = GetWorld()-&gt;GetTimeSeconds();<br>&#125;<br><br><span class="hljs-type">void</span> <span class="hljs-title function_">ABlasterGameMode::Tick</span><span class="hljs-params">(<span class="hljs-type">float</span> DeltaTime)</span><br>&#123;<br>    Super::Tick(DeltaTime);<br><br>    <span class="hljs-keyword">if</span> (MatchState == MatchState::WaitingToStart)<br>    &#123;<br>        CountdownTime = WarmupTime - GetWorld()-&gt;GetTimeSeconds() + LevelStartingTime;<br>        <span class="hljs-keyword">if</span> (CountdownTime &lt;= <span class="hljs-number">0.f</span>)<br>        &#123;<br>            StartMatch();<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>自定义一个 <code>MatchState</code> 的示例, 在 <code>.h</code> 文件中加入:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">namespace MatchState <br>&#123;<br>    <span class="hljs-keyword">extern</span> BLASTER_API <span class="hljs-type">const</span> FName Cooldown; <span class="hljs-comment">// Match duration has been reached. Display winner and begin cooldown timer.</span><br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>在 <code>.cpp</code> 文件中定义:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">namespace MatchState<br>&#123;<br>    <span class="hljs-type">const</span> FName Cooldown = FName(<span class="hljs-string">&quot;Cooldown&quot;</span>);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h1 id="Syncing-Time"><a href="#Syncing-Time" class="headerlink" title="Syncing Time"></a>Syncing Time</h1><p><img src="/../img/ue-syncing-time-example.png" srcset="/img/loading.gif" lazyload></p>
+<p>Client 向 Server 发送请求, 询问 Server Time, Server 返回响应. 请求和响应的传输总时间除以二, 加上写回的 Server Time, 就是真正的 Server Time.</p>
+<h1 id="获取游戏运行时间"><a href="#获取游戏运行时间" class="headerlink" title="获取游戏运行时间"></a>获取游戏运行时间</h1><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">GetWorld()-&gt;GetTimeSeconds();<br></code></pre></td></tr></table></figure>
+
+<p>可以用来实现 match count down, 核心思路是: 设置要等待的时间, 比如 <code>120</code>, 那么 <code>120 - GetWorld()-&gt;GetTimeSeconds()</code> 就是剩下还需要等待的时间.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">ABlasterPlayerController::SetHUDTime</span><span class="hljs-params">()</span><br>&#123;<br>    uint32 SecondsLeft = FMath::CeilToInt(MatchTime - GetWorld()-&gt;GetTimeSeconds());<br>    <span class="hljs-keyword">if</span> (CountdownInt != SecondsLeft)<br>    &#123;<br>        SetHUDMatchCountdown(MatchTime - GetWorld()-&gt;GetTimeSeconds());<br>    &#125;<br><br>    CountdownInt = SecondsLeft;<br>&#125;<br></code></pre></td></tr></table></figure>
+<p>用 <code>CountdownInt</code> 来避免每一帧更新, 只在整数发生变化时更新.</p>
+<p>但在多人游戏中需要注意, 每个 client 的 <code>GetWorld()-&gt;GetTimeSeconds()</code> 的返回值可能不同, 因为加载速度不同, 进入游戏的时机也不同.</p>
+<h1 id="动画播放结束时的-Notifier-设置"><a href="#动画播放结束时的-Notifier-设置" class="headerlink" title="动画播放结束时的 Notifier 设置"></a>动画播放结束时的 Notifier 设置</h1><p><img src="/../img/ue-add-notifiy-at-the-end-of-montage.png" srcset="/img/loading.gif" lazyload></p>
+<p>然后在 Event Graph 中使用:</p>
+<p><img src="/../img/" srcset="/img/loading.gif" lazyload>ue-use-montage-notify-in-event-graph.png</p>
 <h1 id="持续尝试初始化"><a href="#持续尝试初始化" class="headerlink" title="持续尝试初始化"></a>持续尝试初始化</h1><p>通常情况下, 初始化都在 <code>BeginPlay()</code> 中完成, 但一些内容如 <code>PlayerState</code> 需要从服务端同步以进行初始化:</p>
 <ul>
 <li>游戏开始第一帧, Character 执行 <code>BeginPlay()</code>, 但 <code>GetPlayerState()</code> 返回空, 没法在此刻保存 <code>PlayerState</code> 引用</li>
@@ -3259,6 +3330,12 @@ path.outline_glyph {
                 <div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
+                    
+                      <a href="/2026/12/19/%E6%B8%B8%E6%88%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF%E7%A7%AF%E7%B4%AF/" title="游戏设计思路积累">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">游戏设计思路积累</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
                     
                   </article>
                   <article class="post-next col-6">
